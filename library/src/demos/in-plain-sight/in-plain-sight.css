@@ -1,0 +1,35 @@
+/* The page's color comes from the wheel, and so does the back of the page. */
+.painted { display: contents; --paper: color-mix(in srgb, var(--bg) 55%, var(--cream)); }
+.den { position: absolute; inset: 0; width: calc(100 * var(--u)); height: calc(100 * var(--u)); margin: auto; }
+.ring { position: absolute; inset: 7%; border-radius: 50%; mask: radial-gradient(closest-side, transparent 82.2%, #000 82.6%); }
+.den-art { position: absolute; inset: 0; overflow: visible; touch-action: none; pointer-events: none; }
+.ring-grip { cursor: grab; pointer-events: auto; }
+.ring-grip:active { cursor: grabbing; }
+.ring-thumb { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+.ring-focus-outer,
+.ring-focus-inner { fill: none; visibility: hidden; }
+.ring-grip[data-focus-visible='true'] .ring-focus-outer { visibility: visible; stroke: var(--ink); stroke-width: 1.4; }
+.ring-grip[data-focus-visible='true'] .ring-focus-inner { visibility: visible; stroke: #fff; stroke-width: 1.1; }
+.branch { fill: none; stroke: var(--ink); stroke-width: 4; }
+.marks { color: rgb(20 17 10 / 0.16); fill: currentColor; }
+.pupil { fill: var(--ink); }
+:is(.smile, .frown) { fill: none; stroke: var(--ink); stroke-width: 0.9; stroke-linecap: round; }
+.chameleon[data-hidden='true'] .frown,
+.chameleon[data-hidden='false'] .smile { display: none; }
+
+/* The real wheel ----------------------------------------------------------- */
+
+.plain-wheel { display: grid; gap: 16px; }
+.wheel-label { display: flex; justify-content: space-between; font-weight: 650; }
+.wheel-label output { font-weight: 500; }
+.wheel { position: relative; width: 220px; height: 220px; margin: auto; }
+.wheel-track { border-radius: 50%; cursor: pointer; mask: radial-gradient(closest-side, transparent calc(var(--hole) - 0.5%), #000 var(--hole)); }
+.wheel-thumb { top: 50%; left: 50%; width: 36px; height: 36px; border: 3px solid var(--ink); border-radius: 50%; cursor: grab; }
+.wheel-thumb:active { cursor: grabbing; }
+.wheel-thumb[data-focus-visible='true'] { outline: 3px solid var(--ink); outline-offset: 3px; }
+[data-place='over'] .plain-wheel { position: absolute; inset: 0; display: block; }
+[data-place='over'] .wheel-label { position: absolute; }
+[data-place='over'] .wheel { width: 100%; height: 100%; }
+/* As big as the ring, so touch exploration lands on it. */
+[data-place='over'] .wheel-thumb { position: absolute !important; inset: 7%; width: auto; height: auto; transform: none !important; }
+[data-place='over'] .wheel-thumb input { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; margin: 0 !important; clip: auto !important; clip-path: none !important; }

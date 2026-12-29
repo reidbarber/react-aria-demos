@@ -1,0 +1,74 @@
+/* The moon on one side, and its month on the other. The calendar's own table is laid over the month. */
+.just-a-phase { --cell: min(8.6svh, 5.4vw); --size: min(82svh, 50vw); color: var(--cream); }
+.just-a-phase .sky { position: absolute; inset: 0; }
+.moon-stars { position: absolute; inset: 0; pointer-events: none; opacity: calc(0.16 + (1 - var(--lit, 0.5)) * 0.84); }
+.moon-stars i { position: absolute; aspect-ratio: 1; background: var(--cream); border-radius: 50%; animation: moon-twinkle 6s ease-in-out infinite; }
+@keyframes moon-twinkle { 50% { opacity: 0.32; } }
+.just-a-phase .controls[data-place='behind'] { color: var(--ink); }
+.big-moon { position: absolute; top: 50%; left: 27vw; width: var(--size); height: var(--size); border-radius: 50%; outline: none; translate: -50% -50%; cursor: ew-resize; touch-action: none; transition: scale 180ms ease, filter 180ms ease; }
+.big-moon svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.big-moon[data-hovered='true'] { scale: 1.022; filter: drop-shadow(0 0 18px rgb(255 246 229 / 0.16)); }
+.big-moon[data-dragging='true'] { cursor: grabbing; scale: 1.01; }
+.big-moon[data-focus-visible='true'] { box-shadow: 0 0 0 4px var(--bg), 0 0 0 7px var(--cream); }
+.moon-dark { fill: #2c3569; stroke: rgb(255 246 229 / 0.14); stroke-width: 0.014; }
+.small-moon .moon-dark { stroke: rgb(255 246 229 / 0.22); stroke-width: 0.07; }
+.moon-halo { opacity: calc(var(--lit, 0) * 0.28); pointer-events: none; }
+.moon-lit { fill: var(--cream); }
+
+:is(.just-a-phase .sky, [data-place='over']) .night { position: absolute; top: 50%; left: 56vw; width: calc(7 * var(--cell)); translate: 0 -50%; }
+.night-words { margin: 0; }
+.just-a-phase .sky .night-words,
+[data-place='over'] .night-words { height: 13svh; font: 600 clamp(14px, 1.5vw, 20px)/1.3 var(--font-text); white-space: nowrap; }
+.night-words strong { display: block; }
+.just-a-phase .sky .night-words strong { font: 400 min(4.2vw, 7svh)/1.15 var(--font-display); letter-spacing: -0.03em; }
+
+.month-header { display: flex; align-items: center; justify-content: space-between; height: 44px; font: 700 clamp(15px, 1.5vw, 20px)/1 var(--font-text); }
+.month-header span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; transition: background-color 140ms ease, scale 100ms ease; }
+.month-header span svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.just-a-phase:has([data-place='over'] .calendar-page:first-child[data-hovered='true']) .month-header span:first-child,
+.just-a-phase:has([data-place='over'] .calendar-page:last-child[data-hovered='true']) .month-header span:last-child { background: #2c3569; }
+.just-a-phase:has([data-place='over'] .calendar-page:first-child[data-pressed='true']) .month-header span:first-child,
+.just-a-phase:has([data-place='over'] .calendar-page:last-child[data-pressed='true']) .month-header span:last-child { scale: 0.92; }
+.month-header span[data-focus-visible='true'] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4.5px var(--cream); }
+.month-days,
+.month-nights { display: grid; grid-template-columns: repeat(7, var(--cell)); }
+.month-days { height: 28px; place-items: center; font: 650 13px/1 var(--font-text); opacity: 0.7; }
+.month-nights { grid-auto-rows: var(--cell); align-content: start; height: calc(6 * var(--cell)); }
+.small-moon { display: grid; place-items: center; align-content: center; gap: 0.35em; border-radius: 0.8em; font: 650 clamp(11px, 1vw, 14px)/1 var(--font-text); font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color 120ms ease; }
+.small-moon svg { width: calc(0.56 * var(--cell)); overflow: visible; }
+.small-moon[data-today='true']:not([data-selected='true']) { box-shadow: inset 0 0 0 1.5px rgb(255 200 0 / 0.55); }
+.small-moon[data-selected='true'] { background: #ffc800; color: var(--ink); }
+.small-moon[data-focus-visible='true'] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--cream); }
+/* Show the real cell's hover tint through the otherwise transparent overlay. */
+.just-a-phase .controls[data-place='over'] { opacity: 1; color: transparent; }
+[data-place='over'] .calendar :is(.calendar-cell, .calendar-page) { color: transparent; background: transparent; outline: none; }
+@media (hover: hover) {
+  [data-place='over'] .calendar-cell:hover:not([data-selected='true']) { background: rgb(255 255 255 / 0.07); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .month-header span,
+  .small-moon,
+  .big-moon { transition: none; }
+  .moon-stars i { animation: none; }
+}
+
+@media (max-aspect-ratio: 1 / 1) {
+  .just-a-phase { --cell: min(12.4vw, 6.3svh); --size: min(66vw, 33svh); }
+  .big-moon { top: 23svh; left: 50%; }
+  :is(.just-a-phase .sky, [data-place='over']) .night { top: 42svh; left: 50%; translate: -50% 0; }
+  .just-a-phase .sky .night-words,
+  [data-place='over'] .night-words { height: 9svh; font-size: 15px; text-align: center; }
+  .just-a-phase .sky .night-words strong { font-size: min(8vw, 4.4svh); }
+}
+
+.just-a-phase [data-place='over'] .fields { width: 100%; height: 100%; }
+[data-place='over'] .calendar { height: calc(44px + 28px + 6 * var(--cell)); }
+[data-place='over'] .calendar-page { width: 44px; height: 44px; pointer-events: auto; }
+[data-place='over'] .calendar-header { height: 44px; margin: 0; }
+[data-place='over'] .calendar table { width: 100%; table-layout: fixed; border-spacing: 0; }
+[data-place='over'] .calendar td { height: var(--cell); }
+[data-place='over'] .calendar-cell { width: 100%; height: var(--cell); border-radius: 10px; pointer-events: auto; }
+[data-place='behind'] .night { display: grid; gap: 20px; }
+[data-place='behind'] .night-words span { font-size: 15px; }
+[data-place='behind'] .calendar table { width: min(280px, 100%); table-layout: fixed; }
+[data-place='behind'] .calendar-cell { width: 100%; }

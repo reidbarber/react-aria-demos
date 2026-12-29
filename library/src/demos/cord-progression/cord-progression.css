@@ -1,0 +1,61 @@
+.patch { position: absolute; inset: 0; width: calc(100 * var(--u)); height: calc(100 * var(--u)); margin: auto; overflow: visible; touch-action: none; }
+.patch text { fill: var(--ink); font: 400 4px/1 var(--font-display); text-anchor: middle; }
+.panel { fill: var(--ink); }
+.socket text { fill: var(--cream); font-size: 2.85px; letter-spacing: 0.01em; }
+.socket-ring { fill: var(--cream); transition: r 160ms ease-out; }
+.socket-hole { fill: var(--ink); }
+.socket[data-target='true'] .socket-ring { r: 8.6px; }
+.cable-shadow,
+.cable-outline,
+.cable,
+.cable-sheen { fill: none; stroke-linecap: round; pointer-events: none; }
+.cable-shadow { stroke: var(--ink); stroke-width: 3.4; opacity: 0.14; }
+.cable-outline { stroke: var(--ink); stroke-width: 3.6; }
+.cable { stroke-width: 2.3; }
+.cable-sheen { stroke: #fff; stroke-width: 0.55; opacity: 0.22; }
+.plug { cursor: grab; }
+.plug:active { cursor: grabbing; }
+.plug-grip { fill: transparent; }
+.plug-pin-group { transition: transform 130ms ease-out, opacity 100ms ease-out; }
+.plug[data-seated='true'] .plug-pin-group { transform: translateY(-5.5px); opacity: 0; }
+.plug-pin { fill: #e9e4d8; stroke: var(--ink); stroke-width: 0.5; }
+.plug-tip-band { fill: var(--ink); }
+.plug-body { stroke: var(--ink); stroke-width: 0.9; }
+.plug-grip-lines { fill: none; stroke: var(--ink); stroke-width: 0.65; stroke-linecap: round; opacity: 0.32; }
+.plug-collar { fill: var(--ink); }
+.plug-ferrule { fill: #e9e4d8; stroke: var(--ink); stroke-width: 0.45; }
+.plug-ring-outer,
+.plug-ring-inner { fill: none; visibility: hidden; paint-order: stroke; stroke-linejoin: round; }
+.plug[data-focus-visible='true'] .plug-ring-outer { visibility: visible; stroke: var(--ink); stroke-width: 6.4; }
+.plug[data-focus-visible='true'] .plug-ring-inner { visibility: visible; stroke: var(--cream); stroke-width: 3.4; }
+
+/* The real thing --------------------------------------------------------- */
+
+.bay { display: grid; grid-template-rows: repeat(5, auto); gap: 8px; }
+.slot-box { grid-column: 1; display: flex; align-items: center; min-height: 56px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 8px; outline: none; }
+.slot-box[data-socket='none'] { align-items: start; min-height: 82px; padding-top: 8px; border-style: dashed; }
+.slot-box[data-drop-target='true'] { background: color-mix(in srgb, var(--bg) 45%, var(--cream)); outline: 3px solid var(--ink); outline-offset: 2px; }
+.plug-chip { grid-column: 1; align-self: center; justify-self: end; margin-right: 8px; padding: 0 12px; background: var(--color); border: 2px solid var(--ink); border-radius: 6px; font-size: 15px; font-weight: 650; line-height: 34px; outline: none; cursor: grab; user-select: none; -webkit-user-select: none; transition: translate 120ms ease, box-shadow 120ms ease; }
+@media (hover: hover) { [data-place='behind'] .plug-chip:hover { translate: 0 -1px; box-shadow: 0 2px 0 var(--ink); } }
+@media (prefers-reduced-motion: reduce) {
+  .socket-ring,
+  .plug-pin-group,
+  .plug-chip { transition: none; }
+}
+.plug-chip[data-loose='true'] { align-self: end; justify-self: start; width: calc(var(--each) - 7px); margin: 0 0 7px calc(8px + var(--index) * var(--each)); padding: 0; text-align: center; --each: calc((100% - 16px) / 4); }
+@media (max-width: 380px) {
+  .plug-chip[data-loose='true'] { font-size: 12px; }
+}
+.plug-chip[data-dragging='true'] { opacity: 0.45; }
+/* So that a cable can be dropped on a socket that has one in it already. */
+.bay[data-holding='true'] .plug-chip[data-dragging='false'] { pointer-events: none; }
+
+/* On the page: cables along the middle, where their plugs hang, and sockets along the bottom. */
+[data-place='over'] .bay { position: absolute; inset: 0; display: block; }
+[data-place='over'] .slot-box { position: absolute; top: 74%; width: 22%; height: 24%; }
+[data-place='over'] .slot-box[data-socket='none'] { top: 2%; left: 2%; width: 96%; height: 24%; }
+[data-place='over'] .slot-box[data-socket='speaker'] { left: 3%; }
+[data-place='over'] .slot-box[data-socket='echo'] { left: 27%; }
+[data-place='over'] .slot-box[data-socket='underwater'] { left: 51%; }
+[data-place='over'] .slot-box[data-socket='telephone'] { left: 75%; }
+[data-place='over'] .plug-chip { position: absolute; top: 30%; left: calc(3% + var(--index) * 24%); width: 22%; height: 40%; margin: 0; }

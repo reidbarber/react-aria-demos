@@ -1,0 +1,19 @@
+{
+  "name": "react-aria-demos",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "library"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=library --",
+    "dev:library": "npm run dev --workspace=library --",
+    "preview": "npm run preview --workspace=library --",
+    "test": "npm test --workspace=library --",
+    "build": "npm run build --workspaces --",
+    "lint": "npm run lint --workspaces"
+  }
+}

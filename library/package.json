@@ -1,0 +1,37 @@
+{
+  "name": "library",
+  "private": true,
+  "license": "MIT",
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.0",
+    "@fontsource-variable/roboto-flex": "^6.0.0",
+    "@fontsource/archivo-black": "^6.0.0",
+    "@internationalized/date": "^3.12.4",
+    "@react-three/fiber": "^9.8.2",
+    "react": "~19.3.1",
+    "react-aria": "^3.54.0",
+    "react-dom": "~19.3.1",
+    "react-stately": "^3.52.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "oxlint": "^1.98.0",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5"
+  }
+}

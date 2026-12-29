@@ -1,0 +1,47 @@
+.letter { position: absolute; inset: 0; width: calc(100 * var(--u)); height: calc(100 * var(--u)); margin: auto; --ease: 130ms ease-out; }
+.letter[data-dragging='true'] { --ease: 0ms; }
+.letter svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.letter text {
+  fill: var(--cream);
+  font-family: var(--font-specimen);
+  cursor: text;
+  /* Between key presses only. A dragged edge has to stay with the finger. */
+  transition: font-variation-settings var(--ease), transform var(--ease);
+}
+.caret { fill: var(--ink); animation: letter-blink 1.06s step-end infinite; }
+@keyframes letter-blink { 50% { opacity: 0; } }
+
+.handle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: max(44px, calc(13 * var(--u)));
+  height: max(44px, calc(20 * var(--u)));
+  translate: calc(var(--x) * var(--u) - 50%) calc(var(--y) * var(--u) - 50%);
+  cursor: ew-resize;
+  /* Without this, dragging by touch scrolls the page instead. */
+  touch-action: none;
+  transition: translate var(--ease);
+}
+.handle[data-name='top'] { width: max(44px, calc(20 * var(--u))); height: max(44px, calc(13 * var(--u))); }
+.pill {
+  width: calc(3 * var(--u));
+  height: calc(12 * var(--u));
+  background: var(--ink);
+  border-radius: calc(1.5 * var(--u));
+  rotate: var(--lean);
+  transition: scale 160ms cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 120ms ease, rotate var(--ease);
+}
+.handle[data-name='top'] .pill { width: calc(12 * var(--u)); height: calc(3 * var(--u)); }
+@media (hover: hover) { .handle:hover .pill { scale: 1.12; } }
+.handle[data-active='true'] .pill { scale: 1.3; }
+/* Focus: the handle swells and gets a ring you can see on both the letter and the background. */
+.handle[data-focus-visible='true'] { z-index: 1; }
+.handle[data-focus-visible='true'] .pill { box-shadow: 0 0 0 calc(0.8 * var(--u)) #fff, 0 0 0 calc(1.7 * var(--u)) var(--ink); scale: 1.3; }
+@media (prefers-reduced-motion: reduce) {
+  .letter { --ease: 0ms; }
+  .caret { animation: none; }
+  .pill { transition: box-shadow 120ms ease; }
+}

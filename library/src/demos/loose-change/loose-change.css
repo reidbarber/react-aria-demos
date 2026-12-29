@@ -1,0 +1,63 @@
+.loose-change { color: var(--cream); }
+.loose-change .controls[data-place='behind'] { color: var(--ink); }
+.pile { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.piece { position: absolute; top: 0; left: 0; padding: 0; border: 0; background: transparent; outline: none; pointer-events: auto; cursor: pointer; }
+.piece svg { display: block; overflow: visible; pointer-events: none; }
+.piece[data-focus-visible='true'] { outline: 4px solid #ffc800; outline-offset: 2px; }
+.coin { stroke: #0f6b50; stroke-width: 0.01; transition: stroke 120ms ease, filter 120ms ease; }
+.piece:disabled { pointer-events: none; }
+.piece text { fill: #0f6b50; font-family: var(--font-display); text-anchor: middle; }
+.bill { fill: #c9ecc6; stroke: #0f6b50; stroke-width: 0.012; transition: stroke 120ms ease, filter 120ms ease; }
+.piece[data-hovered='true'] :is(.coin, .bill) { stroke: #ffc800; stroke-width: 0.022; filter: brightness(1.07); }
+.bill-edge { fill: none; stroke: #0f6b50; stroke-width: 0.01; opacity: 0.55; }
+.bill-middle { fill: #0f6b50; }
+.piece .bill-value { fill: #c9ecc6; }
+.piece .coin-text { fill: var(--ink); }
+.coin-edge { fill: none; stroke: var(--ink); stroke-width: 0.008; opacity: 0.45; }
+
+/* On the page: the amount in the middle of the top, with a step on each side. */
+.amount,
+[data-place='over'] .amount-group { position: absolute; top: 9svh; right: 0; left: 0; display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; width: min(86vw, 1000px); height: 24svh; margin: auto; }
+.amount { z-index: 1; font: 400 min(15vw, 24svh)/1 var(--font-display); letter-spacing: -0.045em; text-align: center; white-space: nowrap; pointer-events: none; }
+.amount-text { justify-self: center; padding: 0 0.08em 0.06em; }
+.amount-text[data-editing='true'] { box-shadow: 0 0.05em 0 #ffc800; }
+.amount mark { background: #ffc800; color: var(--ink); }
+.amount-caret { display: inline-block; width: 0.04em; height: 0.8em; margin: 0 -0.02em; background: #ffc800; vertical-align: -0.06em; animation: blink 1.06s step-end infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.amount-step { display: grid; place-items: center; width: 64px; height: 64px; background: color-mix(in srgb, var(--cream) 16%, transparent); border-radius: 50%; font-size: 34px; letter-spacing: 0; transition: background-color 140ms ease, scale 100ms ease, opacity 140ms ease; }
+.amount-step[data-disabled='true'] { opacity: 0.32; cursor: default; }
+.loose-change:has([data-place='over'] .box:first-child[data-hovered='true']) .amount-step:first-child:not([data-disabled='true']),
+.loose-change:has([data-place='over'] .box:last-child[data-hovered='true']) .amount-step:last-child:not([data-disabled='true']) { background: color-mix(in srgb, var(--cream) 28%, transparent); }
+.loose-change:has([data-place='over'] .box:first-child[data-pressed='true']) .amount-step:first-child:not([data-disabled='true']),
+.loose-change:has([data-place='over'] .box:last-child[data-pressed='true']) .amount-step:last-child:not([data-disabled='true']) { scale: 0.92; }
+@media (max-aspect-ratio: 1 / 1) {
+  .amount,
+  [data-place='over'] .amount-group { grid-template-columns: 1fr 1fr; grid-template-rows: 25vw 52px; gap: 8px 12px; height: auto; }
+  .amount { font-size: 21vw; }
+  :is(.amount-text, [data-place='over'] .amount-group input) { grid-area: 1 / 1 / 2 / 3; }
+  .amount-step { width: 52px; height: 52px; }
+  .amount-step:first-child { justify-self: end; }
+}
+
+/* The real field ----------------------------------------------------------- */
+
+.amount-field { display: grid; gap: 8px; }
+[data-place='behind'] .amount-field label { font-weight: 650; }
+.amount-group { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; }
+.amount-group .box { justify-content: center; padding: 0; font-size: 22px; }
+.amount-group input { min-width: 0; padding: 9px 12px; background: transparent; border: 2px solid var(--ink); border-radius: 8px; color: inherit; font: 550 20px/1.2 var(--font-text); font-variant-numeric: tabular-nums; outline: none; }
+.loose-change [data-place='over'] .fields { width: 100%; height: 100%; }
+[data-place='over'] .amount-field label { position: absolute; }
+[data-place='over'] .amount-group :is(input, .box) { width: 100%; height: 100%; pointer-events: auto; }
+[data-place='over'] .amount-group .box { width: 64px; height: 64px; border-radius: 50%; }
+@media (max-aspect-ratio: 1 / 1) {
+  [data-place='over'] .amount-group .box { width: 52px; height: 52px; }
+  [data-place='over'] .amount-group .box:first-child { justify-self: end; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coin,
+  .bill,
+  .amount-step { transition: none; }
+  .amount-caret { animation: none; }
+}

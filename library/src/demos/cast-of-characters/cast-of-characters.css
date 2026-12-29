@@ -1,0 +1,3 @@
+.cast-of-characters .art { cursor: grab; touch-action: none; }
+.cast-of-characters .art:active { cursor: grabbing; }
+.sculpture { position: absolute; inset: 0; }

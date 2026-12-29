@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="flap" x1="43" y1="47" x2="36" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e8d6b3" />
+      <stop offset="100%" stop-color="#fff6e5" />
+    </linearGradient>
+  </defs>
+  <!-- Teal wall & shelf -->
+  <rect width="64" height="64" fill="#3f9e7b" />
+  <rect y="50" width="64" height="9" fill="#267358" />
+  <rect y="59" width="64" height="5" fill="#fff6e5" />
+  <!-- Book cast shadow -->
+  <path d="M12 8 6 14v40h12v-4l-6-4z" fill="#14110a" opacity="0.34" />
+  <!-- Top pages & left spine -->
+  <path d="M12 8h32l6 4H18z" fill="#fff6e5" stroke="#965602" stroke-width="1.2" stroke-linejoin="round" />
+  <path d="M12 8l6 4v42l-6-4z" fill="#965602" />
+  <!-- Front cover with peeled bottom-right corner -->
+  <path d="M18 12h32v28L36 54H18z" fill="#ffc800" />
+  <rect x="20.5" y="12" width="1.8" height="42" fill="#14110a" opacity="0.16" />
+  <!-- Exposed corner underneath the peel -->
+  <path d="M50 40v14H36z" fill="#14110a" />
+  <!-- Turned-up flap & shadow -->
+  <path d="M48.5 41.5 34.5 54V41.5z" fill="#14110a" opacity="0.22" />
+  <path d="M50 40 36 54V40z" fill="url(#flap)" />
+</svg>
