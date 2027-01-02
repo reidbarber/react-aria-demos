@@ -1,0 +1,179 @@
+/* The file drawer ------------------------------------------------------------------------------- */
+
+.file-drawer-artifact {
+  /* Folders are stacked by how near the front they are, below the front of the drawer. */
+  isolation: isolate;
+}
+
+.file-drawer-artifact text {
+  fill: #2b2115;
+  font: 600 7.1px var(--font-sans);
+}
+
+.file-drawer-front {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.file-drawer-front text {
+  font-size: 8.4px;
+}
+
+/*
+ * Each one further back shows a little more above the one in front. Layers are two apart, which
+ * leaves room for a folder to rise between the ones that were on either side of it.
+ */
+.folder {
+  position: absolute;
+  inset: 0;
+  z-index: calc(8 - 2 * var(--rank));
+  transform: translateY(calc(-4 * var(--rank) * var(--unit)));
+  transition:
+    transform 260ms ease,
+    translate 180ms ease;
+  pointer-events: none;
+}
+
+.folder > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 calc(-0.4 * var(--unit)) calc(1 * var(--unit)) rgb(70 45 10 / 0.28));
+}
+
+.folder[data-raised='true'] {
+  translate: 0 calc(-3.5 * var(--unit));
+}
+
+/* Up out of its place, then down in front of the rest. */
+.folder[data-arriving='true'] {
+  animation: folder-arrive 520ms;
+}
+
+@keyframes folder-arrive {
+  0% {
+    z-index: calc(7 - 2 * var(--from));
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+  48% {
+    z-index: calc(7 - 2 * var(--from));
+    translate: 0 calc(-36 * var(--unit));
+    animation-timing-function: step-start;
+  }
+  48.1% {
+    z-index: calc(8 - 2 * var(--rank));
+    translate: 0 calc(-36 * var(--unit));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+  }
+  100% {
+    z-index: calc(8 - 2 * var(--rank));
+    translate: 0 0;
+  }
+}
+
+.folder-sketch {
+  fill: none;
+  stroke: #7a5a28;
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+/* On the part of the folder that shows above the drawer. */
+.folder-writing {
+  position: absolute;
+  top: calc(90 * var(--unit));
+  left: calc(47 * var(--unit));
+  display: grid;
+  align-content: center;
+  gap: calc(2.5 * var(--unit));
+  width: calc(120 * var(--unit));
+  height: calc(74 * var(--unit));
+  color: #2b2115;
+  font: 500 max(12px, 7.4 * var(--unit)) / 1.38 var(--font-sans);
+  text-align: left;
+}
+
+.folder-writing p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.folder-writing .folder-heading {
+  padding-bottom: calc(2 * var(--unit));
+  border-bottom: calc(0.6 * var(--unit)) solid rgb(165 127 62 / 0.34);
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: max(17px, 12 * var(--unit));
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+
+/* The real tabs, over the drawn ones ------------------------------------------------------------ */
+
+.folder-tab {
+  z-index: 20;
+  top: calc((var(--y) + 26) * var(--unit));
+  left: calc((var(--x) - 10) * var(--unit));
+  width: calc(var(--width) * var(--unit));
+  height: calc(var(--height) * var(--unit));
+  border-radius: calc(5 * var(--unit)) calc(5 * var(--unit)) 0 0;
+  transform: translateY(calc(-4 * var(--rank) * var(--unit)));
+}
+
+/* Reaches above the drawing, to be easier to hit. */
+.folder-tab::before {
+  content: '';
+  position: absolute;
+  inset: calc(-9 * var(--unit)) calc(-1 * var(--unit)) 0;
+}
+
+/* Open at the bottom so the focus ring frames the tab without slicing it off from its folder. */
+.folder-tab[data-focus-visible='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  outline: var(--focus-outline);
+  box-shadow: var(--focus-ring);
+  clip-path: inset(-8px -8px 0 -8px);
+  pointer-events: none;
+}
+
+.folder-panel {
+  outline: none;
+}
+
+.folder-panel:not([inert]) .folder-writing {
+  pointer-events: auto;
+}
+
+/* Frames the whole exposed face of the card (writing and sketch), inset clear of its edges. */
+.folder-panel[data-focus-visible='true']::after {
+  content: '';
+  position: absolute;
+  top: calc(94 * var(--unit));
+  left: calc(40 * var(--unit));
+  width: calc(180 * var(--unit));
+  height: calc(68 * var(--unit));
+  border-radius: calc(2 * var(--unit));
+  outline: var(--focus-outline);
+  box-shadow: var(--focus-ring);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folder {
+    transition: none;
+  }
+
+  .folder[data-arriving='true'] {
+    animation: none;
+  }
+}

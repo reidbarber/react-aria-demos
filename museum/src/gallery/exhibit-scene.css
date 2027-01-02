@@ -1,0 +1,391 @@
+/*
+ * How much a stand is turned to show its side: 1 off to the sides of the gallery, and 0 straight on.
+ * Being registered as a number lets it ease as you zoom in.
+ */
+@property --turn {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/*
+ * How deep the top of a stand looks. From across the gallery you look down on it from standing height,
+ * and up close you're level with the artifact, so it flattens out.
+ */
+@property --depth {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 44;
+}
+
+/*
+ * How a side wall looks from the middle of the room: how narrow things on it get, and how steeply
+ * they climb toward the back.
+ */
+@property --slant {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --climb {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* How much bigger the placard is than it will be once you've walked up to it. */
+@property --label-scale {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+/* An exhibit, laid out at the size it has once you've zoomed in ---------------------------------- */
+
+.exhibits,
+.exhibit-stage {
+  --plinth-width: calc(560 * var(--u));
+  /* Low enough that the artifacts are what you see from across the gallery. Up close, it carries on past the bottom of the screen. */
+  --plinth-height: calc(560 * var(--u));
+  --plinth-y: calc(533 * var(--u));
+  --scene-height: calc(var(--plinth-y) + var(--plinth-height));
+  /* The size of an exhibit you've walked up to, and of its placard, which stays readable on small screens. */
+  --near-u: min(100vw / 625, max(0.54px, 100svh / 870));
+  --near-lu: clamp(0.95px, var(--near-u), 1.1px);
+}
+
+/* Short landscape viewports shrink --near-u, so allow --near-lu to scale proportionally to keep gallery placards in check. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .exhibits,
+  .exhibit-stage {
+    --near-lu: clamp(0.74px, var(--near-u), 1.1px);
+  }
+}
+
+/* Very narrow phones shrink --near-u too, so ease --near-lu down slightly to keep a white border under distant placards. */
+@media (max-width: 360px) {
+  .exhibits,
+  .exhibit-stage {
+    --near-lu: clamp(0.84px, var(--near-u), 1.1px);
+  }
+}
+
+.exhibit-link,
+.exhibits > [data-row='wall'],
+.exhibit-stage {
+  /* A drawing is 260 units across, and its artifact stands on the plinth at 232 units down. */
+  --artwork-unit: calc(2.4 * var(--u));
+  /* How far the artifact reaches above the back edge of the top of the plinth. */
+  --artifact-rise: calc((var(--artifact-height) + var(--stand-height)) * var(--artifact-scale) - 10);
+}
+
+.exhibit-scene {
+  position: relative;
+  width: var(--plinth-width);
+  padding-top: calc(var(--plinth-y) + 44 * var(--u));
+}
+
+.exhibit-distance .exhibit-scene {
+  height: var(--scene-height);
+}
+
+/* Everything is drawn to fill the plinth, then brought down to the size it really is, keeping its foot where it was. */
+.scene-artwork {
+  position: absolute;
+  top: calc((232 * (1 - var(--artifact-scale)) - (var(--stand-height) + min(var(--stand-height), 3)) * var(--artifact-scale)) * var(--artwork-unit));
+  left: calc(var(--plinth-width) / 2 - 130 * var(--artifact-scale) * var(--artwork-unit));
+  width: calc(260 * var(--artifact-scale) * var(--artwork-unit));
+  /* Stays in the middle of the top as that leans away. */
+  transform: translate(calc(47.5 * var(--turn) * var(--facing, 1) * var(--u)), calc((44 - var(--depth)) / 2 * var(--u)));
+}
+
+.scene-stand {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.stand-block-back {
+  stop-color: #3b3a38;
+}
+
+.stand-block-top {
+  stop-color: #2c2b2a;
+}
+
+.stand-block-front {
+  stop-color: #232221;
+}
+
+.stand-block-foot {
+  stop-color: #141413;
+}
+
+.stand-block-edge {
+  stroke: #63605c;
+}
+
+.stand-table-back {
+  stop-color: #5b3424;
+}
+
+.stand-table-top {
+  stop-color: #6d4230;
+}
+
+.stand-table-front {
+  stop-color: #52301f;
+}
+
+.stand-table-foot {
+  stop-color: #371d12;
+}
+
+.stand-table-foot-front {
+  fill: #452618;
+}
+
+.stand-table-edge {
+  stroke: #a06f52;
+}
+
+.scene-label {
+  position: relative;
+  display: grid;
+  grid-template-columns: 100%;
+  justify-items: center;
+}
+
+/*
+ * On the wall, a scene is only as big as the plate of the switch, which is 73 units wide and starts 93.5
+ * in and 29 down. Its placard hangs to the left of it, or under it on a narrow screen.
+ */
+.exhibits > [data-row='wall'],
+.exhibit-stage[data-on-wall='true'] {
+  --plate-width: calc(73 * var(--artifact-scale) * var(--artwork-unit));
+  --plate-height: calc(var(--artifact-height) * var(--artifact-scale) * var(--artwork-unit));
+  --label-gap: calc(40 * var(--u));
+}
+
+.exhibit-scene[data-on-wall='true'] {
+  width: var(--plate-width);
+  height: var(--plate-height);
+  padding: 0;
+}
+
+/* Lies flat against the side wall, and turns to face you on the way in. In 3D, the small print would break up. */
+.scene-wall {
+  position: absolute;
+  inset: 0;
+  transform: matrix(calc(1 - var(--turn) * (1 - var(--slant))), calc(-1 * var(--turn) * var(--climb)), 0, 1, 0, 0);
+}
+
+.scene-wall > .scene-artwork {
+  top: calc(-29 * var(--artifact-scale) * var(--artwork-unit));
+  left: calc(-93.5 * var(--artifact-scale) * var(--artwork-unit));
+  transform: none;
+}
+
+.scene-wall > .scene-label {
+  --label-u: var(--u);
+  position: absolute;
+  top: 50%;
+  right: calc(100% + var(--label-gap));
+  width: min(344 * var(--lu), 580 * var(--label-u));
+  translate: 0 -50%;
+}
+
+.scene-wall > .scene-label > .wall-label {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+@media (max-width: 580px) and (orientation: portrait) {
+  .scene-wall > .scene-label {
+    top: calc(100% + var(--label-gap));
+    right: 50%;
+    translate: 50% 0;
+  }
+}
+
+/* The link and the rotated plinth include the same amount of visible side. */
+.exhibits > li,
+.scene-plinth {
+  /* How far the back corner sticks out past the front one. Straight on, it's tucked in behind the front, hiding the side. */
+  --back-corner: calc((95 * var(--turn) - 24) * var(--u));
+  --side-width: max(0px, var(--back-corner));
+}
+
+/* Its shadow on the floor. */
+.scene-plinth::before {
+  content: '';
+  position: absolute;
+  left: calc(-70 * var(--u));
+  bottom: calc(-52 * var(--u));
+  width: calc(100% + var(--side-width) + 140 * var(--u));
+  height: calc(190 * var(--u));
+  background: radial-gradient(closest-side, rgb(35 18 6 / 0.55), rgb(35 18 6 / 0.26) 60%, transparent);
+}
+
+/* Matte white museum pedestal with a crisp beveled cap and a recessed shadow gap. */
+.scene-plinth {
+  position: absolute;
+  top: var(--plinth-y);
+  left: 0;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  width: var(--plinth-width);
+  height: var(--plinth-height);
+  /* The side shows on the right. Stands on the right of the gallery are mirrored. */
+  transform: scaleX(var(--facing, 1));
+}
+
+.scene-plinth::before {
+  z-index: -1;
+}
+
+.plinth-top {
+  position: relative;
+  z-index: 1;
+  justify-self: start;
+  width: calc(100% + var(--side-width));
+  height: calc(var(--depth) * var(--u));
+  /* The front edge stays where it is, and the back one moves away from it. */
+  margin-top: calc((44 - var(--depth)) * var(--u));
+  background: linear-gradient(180deg, #ffffff 0%, var(--plinth-top) 75%, #efede8 100%);
+  clip-path: polygon(
+    calc((95 * var(--turn) + 24) * var(--u)) 0,
+    calc(var(--plinth-width) + var(--back-corner)) 0,
+    var(--plinth-width) 100%, 0 100%
+  );
+}
+
+.plinth-body {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.5), transparent 30%, rgb(80 50 20 / 0.16)),
+    var(--plinth-front);
+  border-top: calc(2.5 * var(--u)) solid rgb(255 255 255 / 0.9);
+}
+
+.plinth-body::after {
+  content: '';
+  position: absolute;
+  /* Tucked under the front by a pixel, so there's no gap between them. */
+  --overlap: min(1px, var(--side-width));
+  left: calc(100% - var(--overlap));
+  bottom: 0;
+  width: calc(var(--side-width) + var(--overlap));
+  height: calc(100% + (var(--depth) + 2.5) * var(--u));
+  background: linear-gradient(180deg, #cfc9bc, #a99f8e);
+  /* The floor is further below eye level than the top is, so the bottom edge climbs more steeply. */
+  clip-path: polygon(0 calc(var(--depth) * var(--u)), 100% 0, 100% calc(100% - (var(--depth) + 44) * var(--u)), 0 100%);
+}
+
+.plinth-shadow-gap {
+  position: relative;
+  z-index: 0;
+  width: 92%;
+  height: calc(24 * var(--u));
+  background: #232220;
+  box-shadow: 0 calc(12 * var(--u)) calc(36 * var(--u)) rgb(20 20 19 / 0.28);
+}
+
+/*
+ * Continue the recessed base behind and below the turned side face. Staying at z-index 0 lets
+ * the white front face and angled side panel naturally occlude everything above the overhang.
+ */
+.plinth-shadow-gap::after {
+  content: '';
+  position: absolute;
+  --side-run: calc(var(--side-width) * 0.92);
+  --side-climb: calc((var(--depth) + 44) * 0.92 * var(--u));
+  --corner-reach: min(22.4 * var(--u), var(--side-width));
+  --overlap: min(1px, var(--side-run));
+  left: calc(100% - var(--overlap));
+  bottom: 0;
+  width: calc(var(--corner-reach) + var(--side-run) + var(--overlap));
+  height: calc(100% + var(--side-climb));
+  background: linear-gradient(
+    90deg,
+    #232220 0,
+    #232220 calc(var(--corner-reach) + var(--overlap) - 4 * var(--u)),
+    #151412 calc(var(--corner-reach) + var(--overlap) - 4 * var(--u))
+  );
+  clip-path: polygon(
+    0 var(--side-climb),
+    calc(var(--corner-reach) + var(--overlap)) var(--side-climb),
+    100% 0,
+    100% calc(20 * var(--u)),
+    calc(var(--corner-reach) + var(--overlap) - 4 * var(--u)) 100%,
+    0 100%
+  );
+}
+
+/* Frame the artifact and the entire placard, leaving the pedestal to continue below the fold. */
+.exhibit-stage {
+  position: absolute;
+  inset: 0 0 auto;
+  min-height: 100%;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  /* You walk up closer to the small ones, though not so close that you'd lose the plinth. */
+  --closeness: clamp(1, 1 / var(--artifact-scale), 1.6);
+  --u: calc(var(--closeness) * var(--near-u));
+  /* Keep room above the highest popped slice for its close button. */
+  --plinth-screen-y: max(460 * var(--near-u) + 24px, 49svh);
+}
+
+.exhibit-stage .scene-label {
+  --lu: calc(var(--label-scale) * var(--near-lu));
+}
+
+/* Up close, a plinth can be wider than the screen. */
+.exhibit-stage .wall-label {
+  max-width: calc(var(--label-scale) * (100vw - 28px));
+}
+
+.exhibit-stage .exhibit-scene {
+  /* Let the placard's actual height determine how far short screens can scroll. */
+  margin: calc(var(--plinth-screen-y) - var(--plinth-y)) 0 0 calc(50% - var(--plinth-width) / 2);
+}
+
+/* Move up a little on the smallest phones, where a placard has more lines. */
+@media (max-width: 360px) and (max-height: 660px) {
+  .exhibit-stage {
+    --plinth-screen-y: calc(460 * var(--near-u) + 24px);
+  }
+}
+
+/* Extend the face below the screen even on a tall phone. */
+.exhibit-stage .scene-plinth {
+  height: max(var(--plinth-height), 100dvh - var(--plinth-screen-y) + 32 * var(--u));
+}
+
+/* There's no plinth to keep in view, so you can get right up to the wall. */
+.exhibit-stage[data-on-wall='true'] {
+  --closeness: 2;
+}
+
+.exhibit-stage > [data-on-wall='true'] {
+  position: absolute;
+  top: calc(50% - var(--plate-height) / 2);
+  left: calc(50% + (var(--label-gap) + min(344 * var(--near-lu), 580 * var(--near-u)) - var(--plate-width)) / 2);
+  margin: 0;
+}
+
+.exhibit-stage .scene-wall > .scene-label {
+  --label-u: calc(var(--label-scale) * var(--near-u));
+}
+
+@media (max-width: 580px) and (orientation: portrait) {
+  .exhibit-stage > [data-on-wall='true'] {
+    top: calc(50% - (var(--plate-height) + var(--label-gap) + 220 * var(--near-lu)) / 2);
+    left: calc(50% - var(--plate-width) / 2);
+  }
+}

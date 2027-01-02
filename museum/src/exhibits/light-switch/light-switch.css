@@ -1,0 +1,90 @@
+/* The light switch ------------------------------------------------------------------------------ */
+
+/*
+ * Which way the toggle points: 1 is up, -1 is down, and 0 is straight at you. Being registered as a
+ * number lets every part of it swing from the same value.
+ */
+@property --throw {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+.light-switch-artifact {
+  --throw: 1;
+  transition: --throw 190ms cubic-bezier(0.5, 0, 0.25, 1.25);
+}
+
+.light-switch-artifact[data-lean='hovered'] {
+  --throw: 0.86;
+}
+
+.light-switch-artifact[data-lean='pressed'] {
+  --throw: 0.62;
+}
+
+.light-switch-artifact[data-on='false'] {
+  --throw: -1;
+}
+
+.light-switch-artifact[data-on='false'][data-lean='hovered'] {
+  --throw: -0.86;
+}
+
+.light-switch-artifact[data-on='false'][data-lean='pressed'] {
+  --throw: -0.62;
+}
+
+.light-switch-shaft[data-side='up'] {
+  transform: scaleY(max(0, var(--throw)));
+}
+
+.light-switch-shaft[data-side='down'] {
+  transform: scaleY(max(0, -1 * var(--throw)));
+}
+
+.light-switch-tip {
+  transform: translateY(calc(var(--throw) * -14.5px));
+}
+
+.light-switch-shaft text {
+  fill: #6b5c3a;
+  font: 700 3.5px var(--font-sans);
+  letter-spacing: 0.04em;
+}
+
+/* Pointing up, the side facing you is in its own shadow. Pointing down, it catches the light. */
+.light-switch-shaft[data-side='down'] .light-switch-shade {
+  opacity: 0.25;
+}
+
+.light-switch-neon {
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.light-switch-artifact[data-on='false'] .light-switch-neon {
+  opacity: 1;
+}
+
+/* The real switch, over the drawn one. The whole plate can be pressed. ------------------------- */
+
+.light-switch {
+  top: calc(29 * var(--unit));
+  left: calc(93.5 * var(--unit));
+  width: calc(73 * var(--unit));
+  height: calc(118 * var(--unit));
+  border-radius: calc(3.4 * var(--unit));
+}
+
+.light-switch[data-focus-visible='true'] {
+  outline: var(--focus-outline);
+  box-shadow: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light-switch-artifact,
+  .light-switch-neon {
+    transition: none;
+  }
+}

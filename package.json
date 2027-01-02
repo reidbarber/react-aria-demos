@@ -6,14 +6,21 @@
     "node": ">=22.12"
   },
   "workspaces": [
-    "library"
+    "library",
+    "museum"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace=library --",
+    "dev": "node scripts/dev.mjs",
     "dev:library": "npm run dev --workspace=library --",
-    "preview": "npm run preview --workspace=library --",
-    "test": "npm test --workspace=library --",
+    "dev:museum": "npm run dev --workspace=museum --",
+    "preview": "vite preview --config site/vite.config.ts",
+    "preview:library": "npm run preview --workspace=library --",
+    "preview:museum": "npm run preview --workspace=museum --",
+    "test": "npm test --workspaces --",
+    "test:library": "npm test --workspace=library --",
+    "test:museum": "npm test --workspace=museum --",
     "build": "npm run build --workspaces --",
+    "build:site": "npm run build --workspace=library -- --base=/library/ && npm run build --workspace=museum -- --base=/museum/ && node scripts/assemble-site.mjs",
     "lint": "npm run lint --workspaces"
   }
 }

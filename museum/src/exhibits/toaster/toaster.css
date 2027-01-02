@@ -1,0 +1,351 @@
+/* The toaster ----------------------------------------------------------------------------------- */
+
+.toaster-artifact {
+  --pop: 540ms linear(0, 0.38 12%, 0.92 28%, 1.08 40%, 1.05 52%, 0.99 68%, 1);
+}
+
+/* The chrome takes its colors from the room, so it goes dark along with the lights. */
+.toaster-wall-near {
+  stop-color: color-mix(in srgb, var(--wall) 30%, #f4f4f0);
+}
+
+.toaster-wall-far {
+  stop-color: color-mix(in srgb, var(--wall-shade) 62%, #c9ccc6);
+}
+
+.toaster-floor-far {
+  stop-color: color-mix(in srgb, var(--floor-deep) 60%, #2a2019);
+}
+
+.toaster-floor-near {
+  stop-color: color-mix(in srgb, var(--floor-top) 55%, #f1eee8);
+}
+
+.toaster-horizon {
+  fill: none;
+  stroke: color-mix(in srgb, var(--wall-corner) 35%, #14120f);
+  stroke-width: 4;
+}
+
+.toaster-slice {
+  transition: transform 200ms cubic-bezier(0.4, 0, 0.3, 1);
+}
+
+.toaster-slice[data-slot='0'] {
+  --peek: 35px;
+  --down: 64px;
+}
+
+.toaster-slice[data-slot='1'] {
+  --peek: 57px;
+  --down: 86px;
+}
+
+.toaster-slice[data-position='peek'] {
+  transform: translateY(var(--peek));
+}
+
+.toaster-slice[data-position='peek'][data-raised='true'] {
+  transform: translateY(calc(var(--peek) - 6px));
+}
+
+.toaster-slice[data-position='down'] {
+  transform: translateY(var(--down));
+}
+
+.toast-steam {
+  opacity: 0;
+  filter: blur(1.3px);
+  animation: toast-steam 1100ms 190ms ease-out;
+}
+
+@keyframes toast-steam {
+  25% {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 0;
+    transform: translate(3px, -11px);
+  }
+}
+
+.toast-message {
+  fill: #4b1d07;
+  font: 700 14.5px var(--font-sans);
+  letter-spacing: 0.015em;
+  mix-blend-mode: multiply;
+  opacity: 0.9;
+}
+
+.toast-message[data-slot='1'] {
+  font-size: 8.6px;
+  letter-spacing: 0.01em;
+}
+
+/* The next slice rises once the last one is out of the way. */
+.toaster-slice[data-fresh='true'][data-position='peek'] {
+  animation: slice-rise 260ms 420ms ease-out backwards;
+}
+
+@keyframes slice-rise {
+  from {
+    transform: translateY(var(--down));
+  }
+}
+
+.toaster-slice[data-position='popped'] {
+  transform: none;
+  transition: transform var(--pop);
+}
+
+.toaster-slice[data-position='popped'][data-raised='true'] {
+  transform: translateY(-3px);
+  transition: transform 180ms ease;
+}
+
+/*
+ * A dismissed slice jumps clear of its slot, tips over, and drops behind the toaster. It's drawn
+ * twice, in front of the toaster and behind it, and swaps over at the top of the jump.
+ */
+.toaster-leaving {
+  animation: slice-leave 760ms both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.toaster-leaving[data-side='front'] {
+  animation-name: slice-leave, slice-leave-front;
+}
+
+.toaster-leaving[data-side='back'] {
+  animation-name: slice-leave, slice-leave-back;
+}
+
+@keyframes slice-leave {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  42% {
+    transform: translateY(-58px) rotate(9deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5);
+  }
+  100% {
+    transform: translateY(74px) rotate(24deg) scale(0.82);
+  }
+}
+
+@keyframes slice-leave-front {
+  0%,
+  42% {
+    visibility: visible;
+  }
+  42.01%,
+  100% {
+    visibility: hidden;
+  }
+}
+
+@keyframes slice-leave-back {
+  0%,
+  42% {
+    visibility: hidden;
+  }
+  42.01%,
+  99% {
+    visibility: visible;
+  }
+  100% {
+    visibility: hidden;
+  }
+}
+
+.toaster-glow {
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.toaster-glow[data-glowing='true'] {
+  opacity: 1;
+  transition-duration: 160ms;
+}
+
+.toaster-lever,
+.lever-button::after {
+  transition: transform 300ms linear(0, 0.38 12%, 0.92 28%, 1.05 42%, 1);
+}
+
+[data-lever='nudged'] .toaster-lever {
+  transform: translateY(3px);
+}
+
+[data-lever='down'] .toaster-lever {
+  transform: translateY(44px);
+}
+
+/* The real lever, over the drawn one ------------------------------------------------------------ */
+
+.lever-button {
+  top: calc(125 * var(--unit));
+  left: calc(214 * var(--unit));
+  width: calc(46 * var(--unit));
+  height: calc(86 * var(--unit));
+}
+
+/* The focus ring rides along with the handle. */
+.lever-button::after {
+  content: '';
+  position: absolute;
+  top: calc(12.5 * var(--unit));
+  left: calc(4 * var(--unit));
+  width: calc(34 * var(--unit));
+  height: calc(17 * var(--unit));
+  border-radius: calc(5.5 * var(--unit));
+}
+
+.lever-button[data-down='true']::after {
+  transform: translateY(calc(44 * var(--unit)));
+}
+
+.lever-button[data-focus-visible='true']::after {
+  outline: var(--focus-outline);
+  box-shadow: var(--focus-ring);
+}
+
+/* The real toasts, over the slices ------------------------------------------------------------- */
+
+.toast-region {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  outline: none;
+}
+
+/* Reaches a little into the slot, so a slice that rises on hover stays under the pointer. */
+.toast-card {
+  position: absolute;
+  z-index: 2;
+  top: calc(57 * var(--unit));
+  left: calc(80 * var(--unit));
+  width: calc(100 * var(--unit));
+  height: calc(63 * var(--unit));
+  border-radius: calc(38 * var(--unit)) calc(38 * var(--unit)) calc(3 * var(--unit)) calc(3 * var(--unit));
+  pointer-events: auto;
+  outline: none;
+}
+
+.toast-card[data-slot='1'] {
+  z-index: 1;
+  top: calc(33 * var(--unit));
+  left: calc(83.5 * var(--unit));
+  width: calc(93 * var(--unit));
+  height: calc(78 * var(--unit));
+}
+
+/* Only the top of the back slice shows over the front one. */
+.toast-region:has([data-slot='0']) .toast-card[data-slot='1'] {
+  height: calc(40 * var(--unit));
+}
+
+.toast-card[data-focus-visible='true'],
+.toast-region[data-focus-visible='true'] .toast-card {
+  outline: var(--focus-outline);
+  box-shadow: var(--focus-ring);
+}
+
+/* Anchored on the upper-right shoulder of its slice, in warm ivory enamel. */
+.toast-close {
+  position: absolute;
+  top: calc(7 * var(--unit));
+  left: calc(97 * var(--unit));
+  display: grid;
+  place-items: center;
+  width: clamp(30px, 13.5 * var(--unit), 40px);
+  aspect-ratio: 1;
+  padding: 0;
+  translate: -50% -50%;
+  background: #fbf6ea;
+  border: 1px solid rgb(67 28 9 / 0.2);
+  border-radius: 50%;
+  box-shadow:
+    0 1px 2px rgb(35 18 6 / 0.2),
+    0 4px 10px rgb(35 18 6 / 0.14);
+  color: #431c09;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 140ms ease, border-color 140ms ease, scale 100ms ease;
+  animation: close-arrive 180ms 220ms ease backwards;
+}
+
+.toast-card[data-slot='1'] .toast-close {
+  /* When the button clamps to its 30px floor on compact screens, ease it up and right off the text and front button. */
+  --clamp-overhang: max(0px, 30px - 13.5 * var(--unit));
+  top: calc(6 * var(--unit) - 0.35 * var(--clamp-overhang));
+  left: calc(88.5 * var(--unit) + 0.3 * var(--clamp-overhang));
+}
+
+@keyframes close-arrive {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+
+.toast-close svg {
+  width: 38%;
+  height: 38%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.toast-close[data-hovered='true'] {
+  background: #fff;
+  border-color: rgb(67 28 9 / 0.36);
+}
+
+.toast-close[data-pressed='true'] {
+  scale: 0.92;
+}
+
+.toast-close[data-focus-visible='true'] {
+  outline: var(--focus-outline);
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 5px var(--ink);
+}
+
+@media (forced-colors: active) {
+  .toast-close {
+    border: 1px solid ButtonText;
+  }
+}
+
+/* A dismissed slice just fades out. */
+@media (prefers-reduced-motion: reduce) {
+  .toaster-slice,
+  .toaster-slice[data-position='popped'],
+  .toast-steam,
+  .toaster-glow,
+  .toaster-lever,
+  .lever-button::after,
+  .toast-close {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .toaster-leaving[data-side='front'] {
+    animation: slice-fade 200ms both;
+  }
+
+  .toaster-leaving[data-side='back'] {
+    display: none;
+  }
+
+  @keyframes slice-fade {
+    to {
+      opacity: 0;
+    }
+  }
+}

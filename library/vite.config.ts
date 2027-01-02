@@ -18,8 +18,6 @@ export default defineConfig({
             this.emitFile({type: 'asset', fileName: `${demo.name}/index.html`, source: page.source});
           }
         }
-        // GitHub Pages serves this for unknown addresses, which open the shelf.
-        this.emitFile({type: 'asset', fileName: '404.html', source: page.source});
       }
     }
   ],

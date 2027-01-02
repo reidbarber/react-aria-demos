@@ -1,0 +1,716 @@
+/* Gallery Hall ----------------------------------------------------------- */
+
+.gallery {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  color: var(--wall-ink);
+  contain: layout paint;
+  transform: translateZ(0);
+  transform-origin: 50% 90%;
+  --room-scale: 2.4;
+  --room-focus: blur(1.5px);
+  /* How far the room moves for a stand on the left, and which way. */
+  --room-aside: 29%;
+  /* You come down level with it, which brings the back wall down behind it. */
+  --room-down: 69%;
+  /* A step to the side, so there's bare wall behind it rather than the toaster. */
+  --room-from: 1;
+  --room-shift: calc(var(--room-aside) * var(--room-from)) var(--room-down);
+}
+
+/* Walking up to a stand on one side leaves the rest of the room on the other. */
+.gallery:has([data-row='front']:not([data-side='center']) [data-active-exhibit='true']),
+.gallery:has([data-row='middle'] [data-active-exhibit='true']) {
+  --room-scale: 2.7;
+  --room-aside: 38%;
+  --room-down: 82%;
+}
+
+.gallery:has([data-side='right'] [data-active-exhibit='true']) {
+  --room-from: -1;
+}
+
+/* Stands at the back take a longer walk, past the ones in front. */
+.gallery:has([data-row='back'] [data-active-exhibit='true']) {
+  --room-scale: 4.3;
+  --room-aside: 103%;
+  --room-down: 155%;
+}
+
+.gallery:has([data-row='back'][data-side='center'] [data-active-exhibit='true']) {
+  --room-from: 0;
+}
+
+/* Right up to the side wall, next to the door. It's at the edge of the room, so any less would show past the end. */
+.gallery:has([data-row='wall'] [data-active-exhibit='true']) {
+  --room-scale: 11;
+  --room-focus: blur(0.6px);
+  --room-aside: 494%;
+  --room-down: 470%;
+}
+
+/* They fill a narrower screen, so go in until the door is out of the way. */
+@media (orientation: portrait) {
+  .gallery:has([data-row='wall'] [data-active-exhibit='true']) {
+    --room-scale: 13.4;
+    --room-aside: 612%;
+    --room-down: 590%;
+  }
+}
+
+.gallery-title,
+.exhibits [data-row='front'],
+.exhibits [data-row='middle'],
+.exhibits [data-row='wall'] {
+  transition: opacity 320ms ease;
+}
+
+/* Up close, all that's behind an exhibit is the room, and the stands that are well clear of it. */
+.gallery[inert] :is(.gallery-title, [data-row='front'], [data-row='wall']),
+.gallery[inert]:has(:is([data-row='front'], [data-row='back'], [data-row='wall']) [data-active-exhibit='true']) [data-row='middle'] {
+  opacity: 0;
+}
+
+/* Keep the real room behind the live exhibit, including on direct visits. */
+.gallery[inert][data-moving='false'] {
+  scale: var(--room-scale);
+  translate: var(--room-shift);
+  filter: var(--room-focus);
+}
+
+.exhibit-link[data-active-exhibit='true'] {
+  opacity: 0;
+}
+
+.gallery[data-moving='true'] {
+  pointer-events: none;
+}
+
+.gallery-room {
+  position: relative;
+  height: 100%;
+}
+
+.gallery-title {
+  position: absolute;
+  z-index: 3;
+  /* On the bare wall between the lamps and the back row. */
+  top: calc(12% + env(safe-area-inset-top));
+  inset-inline: 12%;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Letters cut from something solid and mounted on the wall. You see their lower edges, and the lamps cast a shadow below. */
+.gallery-title h1 {
+  margin: 0;
+  font: 500 min(11vw, 6.8svh, 84px) / 1 var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+  text-shadow:
+    0 0.017em 0 var(--letter-edge),
+    0 0.034em 0 var(--letter-edge),
+    0 0.055em 0.03em var(--letter-shadow),
+    0 0.12em 0.15em var(--letter-shadow);
+}
+
+.gallery-title h1 i {
+  font-size: 0.92em;
+  font-weight: 400;
+}
+
+.gallery-title h1 span {
+  display: block;
+}
+
+/* All on one line where the wall is wide enough. */
+@media (min-aspect-ratio: 1/1) {
+  .gallery-title h1 {
+    font-size: min(5vw, 7.6svh, 92px);
+  }
+
+  /* The f leans into the space after it. */
+  .gallery-title h1 i {
+    margin-right: 0.1em;
+  }
+
+  .gallery-title h1 span {
+    display: inline;
+  }
+}
+
+.exhibits {
+  /* Lay out at a larger scale so even the file drawer's minimum font fits its folder. */
+  --preview-scale: 7;
+  --stand-width: clamp(16svh, 15.5vw, 24svh);
+  --u: calc(var(--preview-scale) * var(--stand-width) / 560);
+  /* The placard keeps the proportions it has up close. Dividing lengths needs a detour through an angle. */
+  --lu: calc(var(--u) * tan(atan2(var(--near-lu), var(--near-u))));
+  --front-offset: min(61svh, clamp(32vw, 28vw + 6svh, 34vw));
+  --track-y: clamp(8px, 1.8cqh, 18px);
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  container-type: size;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.exhibits > li {
+  position: absolute;
+  left: 50%;
+  --base: max(5.5cqh, env(safe-area-inset-bottom));
+  bottom: var(--base);
+  --offset: var(--front-offset);
+  --size: 1;
+  --depth: 104;
+  --distance: calc(var(--preview-scale) / var(--size));
+  width: calc(var(--plinth-width) / var(--distance));
+  transform: translateX(-50%);
+  z-index: 3;
+}
+
+.exhibits [data-row='middle'] {
+  --offset: min(32svh, clamp(16vw, 12svh - 3vw, 20vw));
+  --size: 0.75;
+  --turn: 0.6;
+  --depth: 84;
+  /* In portrait, separate overlapping lanes vertically as the stands grow. */
+  --base: clamp(24cqh, min(55svh - 30vw, 16svh + 20vw), 31cqh);
+  z-index: 2;
+}
+
+.exhibits [data-row='back'] {
+  --offset: min(46svh, 25.5%);
+  --size: 0.56;
+  --depth: 60;
+  --base: 44cqh;
+  z-index: 1;
+}
+
+.exhibits [data-row='back']:not([data-side='center']) {
+  --turn: 0.8;
+}
+
+.exhibits [data-row='front']:not([data-side='center']) {
+  --turn: 1;
+}
+
+/*
+ * On the side wall, between you and the door, at the height you'd reach for it. Small enough to miss.
+ * The wall's edges all run to a point in the middle of the room, which is worked out in GalleryRoom.tsx.
+ */
+.exhibits > [data-row='wall'] {
+  --size: 0.58;
+  --hang-x: 7cqw;
+  --hang-y: 43cqh;
+  --vanishing-y: 14.5cqh;
+  --across: calc(50cqw - var(--hang-x));
+  --turn: 1;
+  --slant: 0.6;
+  --climb: calc(var(--slant) * tan(atan2(var(--hang-y) - var(--vanishing-y), var(--across))));
+  /* The middle of the placard, from the middle of the plate. */
+  --label-width: min(344 * var(--lu), 580 * var(--u));
+  --label-x: calc((var(--plate-width) + var(--label-width)) / -2 - var(--label-gap));
+  --label-y: 0px;
+  top: var(--hang-y);
+  bottom: auto;
+  left: var(--hang-x);
+  width: calc(var(--plate-width) / var(--distance));
+  height: calc(var(--plate-height) / var(--distance));
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+
+@media (max-aspect-ratio: 3/4) {
+  .exhibits > [data-row='wall'] {
+    --hang-y: 41cqh;
+    --vanishing-y: 6.2cqh;
+  }
+}
+
+/* Only the placard is the link, because the switch does something else. */
+[data-row='wall'] .exhibit-link {
+  position: absolute;
+  top: calc(50% + (var(--label-y) - var(--climb) * var(--label-x)) / var(--distance));
+  left: calc(50% + var(--slant) * var(--label-x) / var(--distance));
+  width: max(var(--slant) * var(--label-width) / var(--distance), 28px);
+  height: calc(210 * var(--lu) / var(--distance));
+  translate: -50% -50%;
+}
+
+/* The scene inside it starts back at the switch. */
+[data-row='wall'] .exhibit-distance {
+  position: absolute;
+  top: calc(50% - (var(--label-y) - var(--climb) * var(--label-x) + var(--plate-height) / 2) / var(--distance));
+  left: calc(50% - (var(--slant) * var(--label-x) + var(--plate-width) / 2) / var(--distance));
+  width: calc(var(--plate-width) / var(--distance));
+  height: calc(var(--plate-height) / var(--distance));
+}
+
+.gallery:not([data-moving='true']) [data-row='wall'] :is(.wall-label, .wall-switch) {
+  pointer-events: auto;
+}
+
+/* Bigger than it looks, to be easier to hit. */
+.wall-switch {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 28px);
+  height: max(100%, 32px);
+  translate: -50% -50%;
+  border-radius: 3px;
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+}
+
+/* There isn't much wall here, so the placard goes underneath. */
+@media (max-width: 580px) and (orientation: portrait) {
+  .exhibits > [data-row='wall'] {
+    --size: 0.54;
+    --slant: 0.34;
+    --hang-x: 5.1cqw;
+    --label-x: 0px;
+    --label-y: calc(var(--plate-height) / 2 + var(--label-gap) + 105 * var(--lu));
+  }
+}
+
+.exhibits [data-side='left'] {
+  left: calc(50% - var(--offset));
+}
+
+.exhibits [data-side='right'] {
+  --facing: -1;
+  left: calc(50% + var(--offset));
+}
+
+.exhibit-link {
+  pointer-events: auto;
+  position: relative;
+  z-index: 2;
+  display: block;
+  color: var(--ink);
+  text-decoration: none;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Include the angled side in the focus ring and the link's hit area. */
+[data-side='left'] .exhibit-link {
+  margin-right: calc(-1 * var(--side-width) / var(--distance));
+}
+
+[data-side='right'] .exhibit-link {
+  margin-left: calc(-1 * var(--side-width) / var(--distance));
+}
+
+[data-side='right'] .exhibit-distance .exhibit-scene {
+  left: calc(var(--side-width) / var(--distance));
+}
+
+.gallery[data-moving='true'] .exhibit-link {
+  pointer-events: none;
+}
+
+/* Light with dark edges, to show up on the walls, the floor and the other plinths. */
+.exhibit-link[data-focus-visible='true']::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border: 2.5px solid #fbf6ea;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1.5px var(--ink),
+    inset 0 0 0 1.5px var(--ink);
+}
+
+/* The placard and the switch each get a ring of their own, sheared with the side wall. */
+[data-row='wall'] .exhibit-link[data-focus-visible='true']::after {
+  content: none;
+}
+
+[data-row='wall'] .exhibit-link[data-focus-visible='true'] .wall-label {
+  outline: calc(3px * var(--distance)) solid #fbf6ea;
+  outline-offset: calc(3px * var(--distance));
+  box-shadow:
+    0 0 0 calc(4.5px * var(--distance)) var(--ink),
+    0 calc(2 * var(--lu)) 0 #d8d6d0;
+}
+
+[data-row='wall']:has(.wall-switch[data-focus-visible='true']) .scene-wall::after {
+  content: '';
+  position: absolute;
+  inset: calc(-5px * var(--distance));
+  border: calc(2.5px * var(--distance)) solid #fbf6ea;
+  border-radius: calc(4px * var(--distance));
+  box-shadow:
+    0 0 0 calc(1.5px * var(--distance)) var(--ink),
+    inset 0 0 0 calc(1.5px * var(--distance)) var(--ink);
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .wall-switch[data-focus-visible='true'] {
+    outline: var(--focus-outline);
+  }
+}
+
+/* The exhibit as it looks from here: the same scene, further away. It stands out onto the floor. */
+.exhibit-distance {
+  display: block;
+  /* Only as tall as the artifact, without the headroom that the live one uses. */
+  height: calc((var(--plinth-height) + (var(--artifact-rise) + 6) * var(--artwork-unit) + (var(--depth) - 44) / 2 * var(--u)) / var(--distance));
+  pointer-events: none;
+}
+
+.exhibit-distance .exhibit-scene {
+  transform: scale(calc(1 / var(--distance)));
+  position: absolute;
+  bottom: 0;
+  transform-origin: bottom left;
+}
+
+/* The lamps ---------------------------------------------------------------------------------------- */
+
+.exhibits::before {
+  content: '';
+  position: absolute;
+  top: var(--track-y);
+  left: calc(50% - var(--front-offset) - 24px);
+  width: calc(2 * var(--front-offset) + 48px);
+  height: clamp(3px, 0.6cqh, 5px);
+  border-radius: 2px;
+  background: #1d1c1b;
+}
+
+/* Reaches from the track down to the floor under the stand. */
+.spotlight {
+  --lamp: clamp(9px, 0.1 * var(--stand-width), 17px);
+  --drop: calc(100cqh - var(--base) - var(--track-y));
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--drop);
+  pointer-events: none;
+}
+
+.spotlight-lamp {
+  position: absolute;
+  z-index: 4;
+  top: calc(0.7 * var(--lamp));
+  left: calc(50% - var(--lamp) / 2 + var(--lamp-shift, 0px));
+  width: var(--lamp);
+  height: calc(1.5 * var(--lamp));
+  border-radius: 15%;
+  background: linear-gradient(90deg, #2b2a28, #45433f 35%, #1d1c1b);
+  transform-origin: 50% 0;
+  rotate: var(--lamp-tilt, 0deg);
+}
+
+/* Front and back center exhibits share x = 50%, so give each its own fixture in a twin pair. */
+[data-row='front'][data-side='center'] .spotlight {
+  --lamp-shift: calc(-0.9 * var(--lamp));
+  --lamp-tilt: -4deg;
+}
+
+[data-row='back'][data-side='center'] .spotlight {
+  --lamp-shift: calc(0.9 * var(--lamp));
+  --lamp-tilt: 4deg;
+}
+
+.spotlight-lamp::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 0.7em;
+  background: #1d1c1b;
+}
+
+.spotlight-lamp::after {
+  content: '';
+  position: absolute;
+  inset: auto 6% -9%;
+  height: 18%;
+  border-radius: 50%;
+  background: #a5987c;
+  box-shadow: none;
+  transition: background-color var(--spotlight-fade) ease, box-shadow var(--spotlight-fade) ease;
+}
+
+li:has(> [data-lit='true']) .spotlight-lamp::after {
+  background: #fff2cc;
+  box-shadow: 0 2px 7px rgb(255 234 176 / 0.8);
+}
+
+.spotlight-beam,
+.spotlight-pool {
+  position: absolute;
+  opacity: 0;
+  transition: opacity var(--spotlight-fade) ease;
+}
+
+/* Brightest down the middle, so it has no hard edge. Behind the artwork so it frames rather than clouds it. */
+.spotlight-beam {
+  --spread: atan2(0.95 * var(--stand-width) * var(--size), var(--drop));
+  z-index: 1;
+  top: calc(2.2 * var(--lamp));
+  bottom: 0;
+  left: -75%;
+  width: 250%;
+  background: conic-gradient(
+    from calc(180deg - var(--spread)) at calc(50% + var(--lamp-shift, 0px)) -5%,
+    transparent, rgb(255 240 200 / 0.28) calc(0.75 * var(--spread)) calc(1.25 * var(--spread)), transparent calc(2 * var(--spread))
+  );
+  mask: linear-gradient(rgb(0 0 0 / 0.75), #000 28%, rgb(0 0 0 / 0.42) 76%, transparent);
+}
+
+/* Front center beam flares from its lamp, softens past the back-row toaster, then blooms over the tree. */
+[data-row='front'][data-side='center'] .spotlight-beam {
+  mask: linear-gradient(rgb(0 0 0 / 0.62) 0%, rgb(0 0 0 / 0.22) 20%, rgb(0 0 0 / 0.14) 48%, #000 66%, rgb(0 0 0 / 0.5) 88%, transparent);
+}
+
+.spotlight-pool {
+  inset: auto -45% calc(-0.2 * var(--stand-width) * var(--size));
+  height: calc(0.62 * var(--stand-width) * var(--size));
+  background: radial-gradient(closest-side, rgb(255 230 170 / 0.75), rgb(255 230 170 / 0.4) 55%, transparent);
+}
+
+li:has(> [data-lit='true']) :is(.spotlight-beam, .spotlight-pool) {
+  opacity: 1;
+}
+
+/* Quiet credit line under the title -------------------------------------- */
+
+.gallery-credit {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin-top: clamp(6px, 1.2svh, 24px);
+  border-radius: 3px;
+  color: var(--wall-ink);
+  font: 400 clamp(15px, 1.8svh, 18px) / 1 var(--font-sans);
+  text-decoration: none;
+  outline: none;
+}
+
+.gallery-credit[data-hovered='true'] strong {
+  text-decoration: underline 1.5px;
+  text-underline-offset: 0.2em;
+}
+
+.gallery-credit[data-focus-visible='true'] {
+  outline: 2px solid var(--wall-ink);
+  outline-offset: 2px;
+}
+
+.react-aria-logo {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+/* Opened exhibit room overlay -------------------------------------------- */
+
+.open-exhibit {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+}
+
+.open-exhibit[data-moving='true'] {
+  pointer-events: none;
+}
+
+.open-exhibit > main {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Only clip the stand after the zoom, when short screens can scroll to the credits. */
+.open-exhibit[data-moving='false'] > main {
+  overflow-y: auto;
+}
+
+.open-exhibit[data-moving='false'] .exhibit-stage {
+  overflow: clip;
+}
+
+.back-link {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top) + 8px);
+  left: max(14px, env(safe-area-inset-left) + 8px);
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 50%;
+  /* Shows up over whatever part of the room is behind it. */
+  background: rgb(20 24 20 / 0.45);
+  color: var(--wall-ink);
+  text-decoration: none;
+  outline: none;
+  transition: background-color 140ms ease, border-color 140ms ease, scale 120ms ease;
+}
+
+.back-link svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate 140ms ease;
+}
+
+.back-link[data-hovered='true'] {
+  background: rgb(20 24 20 / 0.65);
+}
+
+.back-link[data-hovered='true'] svg {
+  translate: -2px 0;
+}
+
+.back-link[data-pressed='true'] {
+  scale: 0.93;
+}
+
+.back-link[data-focus-visible='true'] {
+  outline: 2.5px solid var(--wall-ink);
+  outline-offset: 2px;
+}
+
+/* Load error fallback ---------------------------------------------------- */
+
+.load-error {
+  background: var(--wall);
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  color: var(--wall-ink);
+}
+
+.load-error p {
+  margin: 0;
+  font: 500 16px/1.4 var(--font-sans);
+}
+
+.load-error-button {
+  min-height: 44px;
+  padding: 0 18px;
+  background: var(--ink);
+  border: none;
+  border-radius: 2px;
+  color: var(--label-bg);
+  font: 500 14px/1 var(--font-sans);
+  cursor: pointer;
+  outline: none;
+}
+
+.load-error-button[data-focus-visible='true'] {
+  outline: 2.5px solid var(--wall-ink);
+  outline-offset: 3px;
+}
+
+/* Responsive ------------------------------------------------------------- */
+
+@media (max-aspect-ratio: 4/3) {
+  .exhibits [data-row='back'] {
+    --offset: min(46svh, 28%);
+  }
+}
+
+/* The room is narrow, so the stands at the back go past the doors, up against the wall. Any nearer and they'd block the way through. */
+@media (max-aspect-ratio: 1/1) {
+  .exhibits [data-row='back'] {
+    --offset: min(46svh, 25.5%);
+    --size: 0.51;
+    --depth: 56;
+    --base: 48cqh;
+  }
+}
+
+@media (max-aspect-ratio: 3/4) {
+  .exhibits {
+    --stand-width: min(27vw, clamp(13svh, 22vw, 16svh));
+  }
+
+  /* Lift the middle row into the tall portrait floor so it bridges front and back evenly. */
+  .exhibits [data-row='middle'] {
+    --base: clamp(27.5cqh, min(55svh - 26vw, 19.5svh + 22vw), 34cqh);
+  }
+
+  .exhibits [data-row='back'] {
+    --base: 52.4cqh;
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  /* There's less wall here, so it's closer to the lamps. */
+  .gallery-title {
+    top: calc(max(9%, 40px) + env(safe-area-inset-top));
+  }
+
+  .gallery-title h1 {
+    font-size: min(5vw, 9svh);
+  }
+
+  .exhibits [data-row='back'] {
+    --base: 46cqh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-link,
+  .back-link svg,
+  .gallery-title,
+  .exhibits [data-row='front'],
+  .exhibits [data-row='middle'],
+  .exhibits [data-row='wall'] {
+    transition: none;
+  }
+}
+
+.loading-exhibit {
+  position: fixed;
+  z-index: 3;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--ink);
+  color: white;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.loading-exhibit span:not(:empty) {
+  padding: 12px 16px;
+}
+
+.loading-exhibit button {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-decoration: underline;
+  padding: 12px;
+  cursor: pointer;
+}
