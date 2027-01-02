@@ -1,0 +1,73 @@
+:root {
+  /* Clean museum neo-grotesk (normal + true italic for artwork titles). */
+  --font-sans: 'DM Sans Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  /* For the name on the wall. It has a cut drawn for sizes this big. */
+  --font-display: 'Newsreader Variable', 'Times New Roman', Times, serif;
+
+  /* Sage walls with cream trim, matte white plinths, and pale oak. */
+  --wall: #5b6a58;
+  --wall-side: #5b6a5b;
+  --wall-corner: #455246;
+  --wall-shade: #53624f;
+  --wall-wash: rgb(255 244 214 / 0.14);
+  --skirting: #ddd8ca;
+  --skirting-side: #c3bfb1;
+  --plinth-top: #fffefa;
+  --plinth-front: #f4f1ea;
+  --floor-top: #b7966f;
+  --floor-deep: #aa885f;
+  --boards: 1;
+
+  /* Matte museum board & high-contrast ink (Smithsonian accessible label guidelines). */
+  --label-bg: #ffffff;
+  --ink: #22211f;
+  --ink-muted: #56544f;
+  /* For anything written straight on the wall. */
+  --wall-ink: #fbf6ea;
+  --rule: rgb(20 20 19 / 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--wall);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Crossfade for exhibit-to-exhibit history jumps and prefers-reduced-motion. */
+html[data-transition='switch']::view-transition-old(root),
+html[data-transition='switch']::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-transition='switch']::view-transition-old(root),
+  html[data-transition='switch']::view-transition-new(root) {
+    animation-duration: 160ms;
+  }
+}

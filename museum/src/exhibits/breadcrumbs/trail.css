@@ -1,0 +1,207 @@
+/* The breadcrumbs ------------------------------------------------------------------------------- */
+
+/* The bird keeps the children's pace, so each crumb goes just as it gets there. */
+.trail-children {
+  transform: translateX(calc(var(--children-x) * 1px));
+  transition: transform var(--walk) linear;
+}
+
+.trail-bird {
+  transform: translateX(calc(var(--bird-x) * 1px));
+  transition: transform var(--walk) var(--bird-delay) linear;
+}
+
+.trail-crumb {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 60ms linear,
+    transform 120ms ease-out;
+}
+
+.trail-crumb[data-eaten='true'] {
+  opacity: 0;
+  transform: scale(0.3);
+}
+
+[data-walk] .trail-walkers {
+  animation: trail-step calc(var(--walk) / var(--steps)) ease-in-out var(--steps);
+}
+
+[data-walk='back'] .trail-walkers {
+  animation-name: trail-step-back;
+}
+
+@keyframes trail-step {
+  50% {
+    transform: translateY(-1.8px);
+  }
+}
+
+@keyframes trail-step-back {
+  0%,
+  100% {
+    transform: scaleX(-1);
+  }
+  50% {
+    transform: translateY(-1.8px) scaleX(-1);
+  }
+}
+
+/* It pecks its way back along the crumbs, but flies ahead when there are new ones coming. */
+[data-walk='back'] .trail-bird-body {
+  animation: trail-peck var(--peck) var(--bird-delay) ease-in-out var(--pecks);
+}
+
+[data-walk='on'] .trail-bird-body {
+  animation: trail-fly var(--walk) ease-in-out;
+}
+
+[data-walk='on'] .trail-wing {
+  animation: trail-flap 130ms ease-in-out calc(var(--steps) * 2) alternate;
+}
+
+[data-alert='true'] .trail-bird-body {
+  animation: trail-hop 260ms ease-out 2;
+}
+
+@keyframes trail-peck {
+  0%,
+  100% {
+    transform: translateY(-2.2px);
+  }
+  50% {
+    transform: rotate(-20deg);
+  }
+}
+
+@keyframes trail-fly {
+  50% {
+    transform: translateY(-34px) scaleX(-1);
+  }
+  15%,
+  85% {
+    transform: translateY(-20px) scaleX(-1);
+  }
+}
+
+@keyframes trail-flap {
+  to {
+    transform: translateY(-4px) scaleY(-0.8);
+  }
+}
+
+@keyframes trail-hop {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.trail-separator {
+  transition: opacity 200ms ease;
+}
+
+.trail-separator[data-state='next'] {
+  opacity: 0.48;
+}
+
+.trail-separator[data-state='unknown'] {
+  opacity: 0.14;
+}
+
+.trail-label-card {
+  fill: #ecdcba;
+  transition: fill 200ms ease;
+}
+
+.trail-label text {
+  fill: #2b1a0e;
+  font: 500 7.4px var(--font-display);
+  font-optical-sizing: auto;
+  transition: fill 200ms ease;
+}
+
+.trail-label[data-status='here'] .trail-label-card,
+.trail-label[data-status='behind'][data-hovered='true'] .trail-label-card {
+  fill: #fffaf0;
+}
+
+.trail-label[data-status='here'] text {
+  font-weight: 700;
+}
+
+/* Not on the trail yet, but waiting just ahead to be clicked. */
+.trail-label[data-status='next'] .trail-label-card {
+  fill: #c7b089;
+  stroke-dasharray: 2 1.2;
+}
+
+.trail-label[data-status='next'][data-hovered='true'] .trail-label-card {
+  fill: #dfd0ae;
+}
+
+.trail-label[data-status='next'] text {
+  fill: #2b1a0e;
+}
+
+.trail-label[data-status='unknown'] .trail-label-card {
+  fill: #442a19;
+}
+
+.trail-label[data-status='unknown'] text {
+  fill: transparent;
+}
+
+/* The real links, over the drawn labels --------------------------------------------------------- */
+
+.crumbs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The whole place can be pressed, not just its label. */
+.place {
+  top: calc(116 * var(--unit));
+  left: calc((var(--x) - 34) * var(--unit));
+  width: calc(48 * var(--unit));
+  height: calc(110 * var(--unit));
+}
+
+.place[data-current='true'] {
+  cursor: default;
+}
+
+.place::after {
+  content: '';
+  position: absolute;
+  inset: auto calc(1.5 * var(--unit)) calc(1.5 * var(--unit));
+  height: calc(17 * var(--unit));
+  border-radius: calc(2 * var(--unit));
+}
+
+.place[data-focus-visible='true'] {
+  z-index: 1;
+}
+
+.place[data-focus-visible='true']::after {
+  outline: var(--focus-outline);
+  box-shadow: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trail-children,
+  .trail-bird,
+  .trail-crumb,
+  .trail-separator,
+  .trail-label-card,
+  .trail-label text {
+    transition: none !important;
+  }
+
+  .trail-walkers,
+  .trail-bird-body,
+  .trail-wing {
+    animation: none !important;
+  }
+}

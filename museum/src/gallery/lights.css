@@ -1,0 +1,218 @@
+/* The gallery lights ----------------------------------------------------------------------------- */
+
+/* Being registered as colors lets the room fade, rather than each thing painted with them. */
+@property --wall {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #5b6a58;
+}
+
+@property --wall-side {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #5b6a5b;
+}
+
+@property --wall-corner {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #455246;
+}
+
+@property --wall-shade {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #53624f;
+}
+
+@property --floor-top {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #b7966f;
+}
+
+@property --floor-deep {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #aa885f;
+}
+
+@property --wall-wash {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(255 244 214 / 0.14);
+}
+
+@property --skirting {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ddd8ca;
+}
+
+@property --skirting-side {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #c3bfb1;
+}
+
+/* The title's letters stand out from the wall. Only the lamps give them a shadow. */
+@property --letter-edge {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #bfb7a4;
+}
+
+@property --letter-shadow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(20 20 19 / 0.32);
+}
+
+@property --boards {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+/* Light coming in from the rooms next door, which shows up more in the dark. */
+@property --spill {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.4;
+}
+
+.museum {
+  --lights-fade: 220ms;
+  --spotlight-fade: 500ms;
+  transition-property: --wall, --wall-side, --wall-corner, --wall-shade, --floor-top, --floor-deep,
+    --wall-wash, --skirting, --skirting-side, --letter-edge, --letter-shadow, --boards, --spill;
+  transition-duration: var(--lights-fade);
+}
+
+.museum[data-lights='off'] {
+  --wall: #272b38;
+  --wall-side: #1b1e28;
+  --wall-corner: #171922;
+  --wall-shade: #1e212c;
+  --floor-top: #2a2829;
+  --floor-deep: #1c1a1c;
+  --wall-wash: rgb(120 140 190 / 0.06);
+  --skirting: #3a3d49;
+  --skirting-side: #2b2e39;
+  --letter-edge: #85868c;
+  --letter-shadow: rgb(20 20 19 / 0);
+  --boards: 0.4;
+  --spill: 0.5;
+  --wall-ink: #ece9e1;
+}
+
+.museum[data-lights='off'] .gallery:not([inert]) .gallery-title {
+  /* Painted letters catch dim ambient light rather than glowing like backlit signage. */
+  opacity: 0.68;
+}
+
+.museum[data-lights='off'] .spotlight-lamp::after {
+  background: #2c2f38;
+  box-shadow: none;
+}
+
+.museum[data-lights='off'] li:has(> [data-lit='true']) .spotlight-lamp::after {
+  background: #ffedc4;
+  box-shadow: 0 2px 10px rgb(255 224 150 / 0.85);
+}
+
+.museum[data-lights='off'] .back-link {
+  background: rgb(255 255 255 / 0.12);
+  border-color: rgb(255 255 255 / 0.24);
+}
+
+.museum[data-lights='off'] .back-link[data-hovered='true'] {
+  background: rgb(255 255 255 / 0.2);
+}
+
+/*
+ * Exhibits are lit softly until you point at one. With the gallery lights off, everything standing in
+ * the room goes dark with it, except the lamp in the light switch. An exhibit you've walked up to has
+ * its own light, so it can still be read, unless it's the switch.
+ */
+.exhibit-scene,
+.exhibit-scene:has(.light-switch-artifact) :is(.scene-label, .light-switch-mount) {
+  transition: filter var(--lights-fade) ease;
+}
+
+.gallery .exhibit-scene {
+  filter: brightness(0.94);
+}
+
+.gallery:not([inert]) .exhibit-scene {
+  transition-duration: var(--spotlight-fade);
+}
+
+[data-lights='off'] .gallery .exhibit-scene,
+[data-lights='off'] .exhibit-scene:has(.light-switch-artifact) :is(.scene-label, .light-switch-mount) {
+  /* Keeps the labels dark on light enough to read. */
+  --ink-muted: var(--ink);
+  filter: brightness(0.5) saturate(0.8);
+}
+
+/* On the shaded side wall in the dark gallery, keep the switch placard quieter than the doorframe beside it. */
+[data-lights='off'] .gallery .exhibit-scene:has(.light-switch-artifact) .scene-label {
+  filter: brightness(0.36) saturate(0.75);
+}
+
+[data-lights='off'] .gallery .exhibit-scene:has(.light-switch-artifact) {
+  filter: none;
+}
+
+.gallery [data-lit='true'] .exhibit-scene,
+.gallery [data-lit='true'] .exhibit-scene:has(.light-switch-artifact) :is(.scene-label, .light-switch-mount) {
+  filter: brightness(1.04);
+}
+
+/* There is no ceiling spot on the side wall, so keep the wall switch's hover lift gentle in the dark. */
+[data-lights='off'] .gallery [data-lit='true'] .exhibit-scene:has(.light-switch-artifact) :is(.scene-label, .light-switch-mount) {
+  filter: brightness(0.56) saturate(0.84);
+}
+
+/*
+ * Up close in a dark room, the exhibit's overhead spot bathes the artifact and placard while the
+ * lower pedestal and edges fall off softly into cool gallery shadow.
+ */
+[data-lights='off'] .open-exhibit .exhibit-stage:not([data-on-wall='true'])::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 62% 72% at 50% 34%,
+    rgb(255 240 205 / 0.1) 0%,
+    rgb(255 240 205 / 0.03) 45%,
+    rgb(10 12 18 / 0.34) 100%
+  );
+}
+
+[data-lights='off'] .open-exhibit .exhibit-stage:not([data-on-wall='true']) .plinth-top {
+  background:
+    radial-gradient(ellipse 68% 120% at 50% 60%, rgb(255 250 238 / 0.2), rgb(22 25 36 / 0.24) 100%),
+    linear-gradient(180deg, #f3f0e8 0%, var(--plinth-top) 75%, #dfdcd5 100%);
+}
+
+[data-lights='off'] .open-exhibit .exhibit-stage:not([data-on-wall='true']) .plinth-body {
+  background:
+    radial-gradient(
+      ellipse 72% 48% at 50% 18%,
+      rgb(255 251 240 / 0.22) 0%,
+      rgb(20 23 34 / 0.12) 62%,
+      rgb(16 19 29 / 0.42) 100%
+    ),
+    linear-gradient(180deg, rgb(255 255 255 / 0.35), transparent 28%, rgb(24 27 38 / 0.36)),
+    var(--plinth-front);
+  border-top-color: rgb(255 250 238 / 0.72);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .museum {
+    --lights-fade: 0ms;
+    --spotlight-fade: 0ms;
+  }
+}

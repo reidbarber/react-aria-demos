@@ -1,0 +1,173 @@
+/* The bonsai ------------------------------------------------------------------------------------- */
+
+/* Growing out, the wood goes first, then its leaves unfold, and its tag is hung last. */
+
+.bonsai-artifact {
+  /* The tags stay big enough to read where the whole drawing is small. */
+  --tag-scale: 1;
+}
+
+@media (max-width: 700px), (max-height: 600px) {
+  .bonsai-artifact {
+    --tag-scale: 1.08;
+  }
+}
+
+.bonsai-tag-size {
+  transform: scale(var(--tag-scale));
+}
+
+.bonsai-string {
+  fill: none;
+  stroke: #b5562f;
+  stroke-width: 0.75;
+}
+
+.bonsai-growth {
+  --wait: calc(var(--depth, 0) * 260ms);
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 420ms var(--wait) cubic-bezier(0.3, 0, 0.3, 1);
+}
+
+.bonsai-leaves {
+  --wait: calc(var(--depth, 0) * 260ms);
+  transition:
+    transform 460ms calc(var(--wait) + 230ms) linear(0, 0.42 18%, 0.86 36%, 1.05 54%, 1.02 70%, 1),
+    visibility 0ms calc(var(--wait) + 230ms);
+}
+
+.bonsai-tag,
+.bonsai-string {
+  --wait: calc(var(--depth, 0) * 260ms);
+  transition:
+    opacity 160ms calc(var(--wait) + 460ms) ease,
+    translate 220ms calc(var(--wait) + 460ms) ease-out;
+}
+
+/* Folding away happens in the opposite order, and doesn't wait for anything. */
+.bonsai-growth[data-grown='false'] {
+  stroke-dashoffset: 1.01;
+  transition: stroke-dashoffset 280ms 170ms cubic-bezier(0.5, 0, 0.6, 1);
+}
+
+.bonsai-leaves[data-grown='false'] {
+  transform: scale(0.14, 0) rotate(-18deg);
+  visibility: hidden;
+  transition:
+    transform 270ms cubic-bezier(0.5, 0, 0.7, 0.6),
+    visibility 0ms 270ms;
+}
+
+.bonsai-tag[data-grown='false'],
+.bonsai-string[data-grown='false'] {
+  opacity: 0;
+  translate: 0 -3px;
+  transition:
+    opacity 90ms ease,
+    translate 90ms ease;
+}
+
+[data-rustling='true'] .bonsai-leaves[data-grown='true'] {
+  transform: translateY(-1px) rotate(-3deg) scale(1.05);
+  transition-delay: 0ms;
+}
+
+.bonsai-tag text {
+  fill: #2b2115;
+  font: 600 6.8px var(--font-sans);
+}
+
+.bonsai-tag-sway {
+  transition: transform 220ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+.bonsai-tag[data-hovered='true'] .bonsai-tag-sway {
+  transform: rotate(-3.5deg) translateY(-0.6px);
+}
+
+.bonsai-tag-paper {
+  transition: filter 140ms ease, stroke 140ms ease;
+}
+
+.bonsai-tag[data-hovered='true'] .bonsai-tag-paper {
+  filter: brightness(1.06);
+  stroke: #6e5936;
+}
+
+.bonsai-tag-mark {
+  fill: none;
+  stroke: #2b2115;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.bonsai-tag-plus {
+  transition: transform 260ms ease;
+}
+
+.bonsai-tag[data-expanded='true'] .bonsai-tag-plus {
+  transform: scaleY(0);
+}
+
+/* The real tree, over the drawn tags ------------------------------------------------------------- */
+
+.bonsai-tree {
+  outline: none;
+}
+
+.bonsai-row {
+  position: absolute;
+  top: calc((var(--y) - var(--height) * var(--tag-scale) / 2 + 26) * var(--unit));
+  left: calc((var(--x) - var(--width) * var(--tag-scale) / 2 - 10) * var(--unit));
+  width: calc(var(--width) * var(--tag-scale) * var(--unit));
+  height: calc(var(--height) * var(--tag-scale) * var(--unit));
+  border-radius: calc(1.8 * var(--unit));
+  outline: none;
+}
+
+.bonsai-row[data-expandable='true'] {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Reaches past the tag, to be easier to hit. */
+.bonsai-row::before,
+.bonsai-expand::before {
+  content: '';
+  position: absolute;
+  inset: calc(-3 * var(--unit)) 0;
+}
+
+/* Covers the whole tag, since a finger near the edge of a smaller one could press it and let go of the row. */
+.bonsai-expand {
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  border-radius: inherit;
+}
+
+/* And up over the leaves it hangs from. */
+.bonsai-expand::after {
+  content: '';
+  position: absolute;
+  inset: calc(-16 * var(--unit)) calc(12 * var(--unit)) 0;
+}
+
+.bonsai-row[data-focus-visible='true'] {
+  z-index: 1;
+  outline: var(--focus-outline);
+  box-shadow: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bonsai-growth,
+  .bonsai-leaves,
+  .bonsai-tag,
+  .bonsai-tag-sway,
+  .bonsai-string,
+  .bonsai-tag-paper,
+  .bonsai-tag-plus {
+    transition: none !important;
+  }
+}

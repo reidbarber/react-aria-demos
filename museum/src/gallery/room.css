@@ -1,0 +1,119 @@
+/* The room ---------------------------------------------------------------------------------------- */
+
+.room {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.room-wall-light {
+  stop-color: var(--wall);
+}
+
+.room-wall-shade {
+  stop-color: var(--wall-shade);
+}
+
+.room-side-light {
+  stop-color: var(--wall-side);
+}
+
+.room-side-shade {
+  stop-color: var(--wall-corner);
+}
+
+/* Light from the lamps on the ceiling, down the back wall. */
+.room-wash {
+  stop-color: var(--wall-wash);
+}
+
+.room-floor-far {
+  stop-color: var(--floor-top);
+}
+
+.room-floor-near {
+  stop-color: var(--floor-deep);
+}
+
+.room-board-dark {
+  fill: #3a1d08;
+}
+
+.room-board-light {
+  fill: #fff;
+}
+
+.room-boards {
+  opacity: var(--boards);
+}
+
+.room-seams {
+  fill: none;
+  stroke: rgb(42 22 8 / 0.15);
+  stroke-width: 0.8;
+}
+
+.room-skirting,
+.room-casing {
+  fill: var(--skirting);
+}
+
+.room-skirting-side,
+.room-jamb {
+  fill: var(--skirting-side);
+}
+
+/* The rooms next door ----------------------------------------------------------------------------- */
+
+/* Their lights are on a different switch, so none of this changes with the ones in here. */
+.room-doorway {
+  --next-light: #ffe9bd;
+  --next-skirting: #e6dccb;
+  --next-floor-far: #c39e74;
+  --next-floor-near: #ba9266;
+}
+
+.room-doorway[data-side='left'] {
+  --next-wall: #bd8468;
+  --next-wall-shade: #9c6550;
+}
+
+.room-doorway[data-side='right'] {
+  --next-wall: #6f8896;
+  --next-wall-shade: #536b7a;
+}
+
+.room-next-wall {
+  stop-color: var(--next-wall);
+}
+
+.room-next-wall-shade {
+  stop-color: var(--next-wall-shade);
+}
+
+.room-next-light {
+  stop-color: var(--next-light);
+}
+
+.room-next-floor-far {
+  stop-color: var(--next-floor-far);
+}
+
+.room-next-floor-near {
+  stop-color: var(--next-floor-near);
+}
+
+.room-next-skirting {
+  fill: var(--next-skirting);
+}
+
+/* The strip of floor inside the doorway. */
+.room-sill {
+  fill: rgb(58 29 8 / 0.16);
+}
+
+.room-spill {
+  opacity: var(--spill);
+}

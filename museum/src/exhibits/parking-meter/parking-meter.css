@@ -1,0 +1,137 @@
+/* The parking meter ------------------------------------------------------------------------------ */
+
+.parking-meter-artifact text {
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+
+.parking-number {
+  fill: #22211f;
+  font-size: 6.4px;
+}
+
+.parking-unit {
+  fill: #56544f;
+  font-size: 4px;
+  letter-spacing: 0.08em;
+}
+
+.parking-rate {
+  fill: #ece2ca;
+  font-size: 4.8px;
+}
+
+.parking-nickel {
+  fill: #4b4842;
+  font-size: 6.4px;
+}
+
+.parking-flag text {
+  fill: #f0e3cb;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+/* Keep the gallery composition balanced; the aged enamel vane reads calmly until you walk up to it. */
+.gallery .parking-flag {
+  filter: saturate(0.72) brightness(0.94);
+}
+
+.parking-needle {
+  transition: rotate 300ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+/* Drops out of sight behind the bottom of the dial. */
+.parking-flag {
+  transform: translateY(28px);
+  transition: transform 260ms 120ms ease-in;
+}
+
+[data-expired='true'] .parking-flag {
+  transform: none;
+  transition: transform 380ms linear(0, 0.5 30%, 1.06 62%, 0.99 82%, 1);
+}
+
+.parking-coin {
+  transition: transform 160ms ease;
+}
+
+.parking-coin[data-position='nudged'] {
+  transform: translateY(-2px);
+}
+
+.parking-coin[data-position='pressed'] {
+  transform: translateY(3px);
+}
+
+/* The one you let go of drops in, the handle turns, and there's another one waiting. */
+.parking-coin[data-position='in'] {
+  transform: translateY(16px);
+  animation: nickel-in 200ms ease-in;
+}
+
+@keyframes nickel-in {
+  from {
+    transform: translateY(3px);
+  }
+}
+
+.parking-coin[data-fresh='true'] {
+  animation: nickel-arrive 260ms 520ms ease-out backwards;
+}
+
+@keyframes nickel-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-9px);
+  }
+}
+
+.parking-handle[data-turning='true'] {
+  animation: handle-turn 620ms 120ms ease-in-out;
+}
+
+@keyframes handle-turn {
+  45%,
+  55% {
+    transform: rotate(90deg);
+  }
+}
+
+/* The real controls, over the drawn ones --------------------------------------------------------- */
+
+.parking-dial {
+  position: absolute;
+  top: calc(63 * var(--unit));
+  left: calc(89 * var(--unit));
+  width: calc(82 * var(--unit));
+  height: calc(50 * var(--unit));
+  pointer-events: none;
+}
+
+.nickel-button {
+  top: calc(124 * var(--unit));
+  left: calc(99 * var(--unit));
+  width: calc(62 * var(--unit));
+  height: calc(33 * var(--unit));
+  border-radius: calc(4 * var(--unit));
+}
+
+.nickel-button[data-focus-visible='true'] {
+  outline: var(--focus-outline);
+  box-shadow: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parking-needle,
+  .parking-flag,
+  .parking-coin {
+    transition: none !important;
+  }
+
+  .parking-coin,
+  .parking-handle {
+    animation: none !important;
+  }
+}

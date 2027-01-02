@@ -1,0 +1,113 @@
+/* Matte foamcore museum placard (tombstone) --------------------------- */
+
+.wall-label {
+  width: min(344 * var(--lu), 100% - 32 * var(--u));
+  margin-top: calc(28 * var(--lu));
+  padding: calc(16 * var(--lu)) calc(20 * var(--lu)) calc(14 * var(--lu));
+  background: var(--label-bg);
+  color: var(--ink);
+  text-align: left;
+  /* Crisp 2mm museum foamcore mount shadow; matte surface with no glare. */
+  box-shadow:
+    0 calc(2 * var(--lu)) 0 #d8d6d0,
+    0 calc(4 * var(--lu)) calc(5 * var(--lu)) rgb(20 20 19 / 0.12),
+    0 calc(10 * var(--lu)) calc(24 * var(--lu)) rgb(20 20 19 / 0.05);
+}
+
+.wall-label-title {
+  margin: 0;
+  font: 500 calc(20 * var(--lu)) / 1.25 var(--font-sans);
+  letter-spacing: -0.01em;
+}
+
+.wall-label-title em {
+  font-style: italic;
+}
+
+.wall-label-medium {
+  margin: calc(3 * var(--lu)) 0 0;
+  color: var(--ink-muted);
+  font: 400 calc(15 * var(--lu)) / 1.4 var(--font-sans);
+}
+
+.wall-label-origin,
+.wall-label-note {
+  margin: calc(12 * var(--lu)) 0 0;
+  color: var(--ink);
+  font: 400 calc(15 * var(--lu)) / 1.45 var(--font-sans);
+}
+
+.wall-label-note {
+  margin-top: calc(6 * var(--lu));
+}
+
+.label-credit {
+  margin-top: calc(10 * var(--lu));
+  padding-top: calc(8 * var(--lu));
+  border-top: calc(1 * var(--lu)) solid var(--rule);
+  display: grid;
+  gap: calc(3 * var(--lu));
+}
+
+.label-hooks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(4 * var(--lu)) calc(12 * var(--lu));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.label-link,
+.label-source {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(28 * var(--lu));
+  color: var(--ink);
+  font: 400 calc(14.5 * var(--lu)) / 1.2 var(--font-sans);
+  text-decoration: underline calc(1 * var(--lu)) rgb(20 20 19 / 0.32);
+  text-underline-offset: 0.22em;
+  outline: none;
+}
+
+.label-source {
+  width: fit-content;
+  color: var(--ink-muted);
+  font-size: calc(14 * var(--lu));
+}
+
+.label-link[data-hovered='true'],
+.label-source[data-hovered='true'] {
+  color: var(--ink);
+  text-decoration-color: var(--ink);
+  text-decoration-thickness: 1.5px;
+}
+
+.label-link[data-focus-visible='true'],
+.label-source[data-focus-visible='true'] {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Save vertical space on short screens without reducing type or link targets. */
+@media (max-height: 760px) {
+  .wall-label {
+    margin-top: calc(16 * var(--lu));
+    padding-block: calc(12 * var(--lu)) calc(10 * var(--lu));
+  }
+
+  .wall-label-origin {
+    margin-top: calc(8 * var(--lu));
+  }
+
+  .wall-label-note {
+    margin-top: calc(4 * var(--lu));
+  }
+
+  .label-credit {
+    margin-top: calc(8 * var(--lu));
+    padding-top: calc(5 * var(--lu));
+    gap: 0;
+  }
+}

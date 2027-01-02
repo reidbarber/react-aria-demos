@@ -1,0 +1,418 @@
+/* The bistro ------------------------------------------------------------------------------------- */
+
+.bistro-artifact {
+  --lift: -80px;
+}
+
+.bistro-artifact text {
+  font: italic 400 14px var(--font-display);
+}
+
+/*
+ * Opening it is one movement. The cover swings over on its left edge, and once it's past halfway, the
+ * page unfolds after it. Closing it is the same, backward.
+ */
+.bistro-artifact,
+.bistro-popover {
+  --open-time: 620ms;
+  --close-time: 540ms;
+  --swing: cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.bistro-cover {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transition:
+    scale var(--close-time) var(--swing),
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-cover='ajar'] .bistro-cover {
+  transform: scaleX(0.92) skewY(-1deg);
+}
+
+[data-cover='open'] .bistro-cover {
+  /* Open flat, seen from the back. */
+  scale: -0.6 1;
+  transition-duration: var(--open-time), 320ms;
+}
+
+/* Once it's edge-on, you're looking at the back of it. */
+.bistro-cover-front {
+  transition: opacity 0s calc(0.34 * var(--close-time));
+}
+
+/* Soften the hanging wire from across the gallery so it doesn't look like a seam on the wall. */
+.gallery .bistro-wire {
+  opacity: 0.22;
+}
+
+[data-cover='open'] .bistro-cover-front {
+  opacity: 0;
+  transition-delay: calc(0.44 * var(--open-time));
+}
+
+.bistro-peek {
+  transition: transform 220ms ease;
+}
+
+[data-peeking='true'] .bistro-peek {
+  transform: translateY(-5px);
+}
+
+.bistro-artifact:not([data-serving='none']) .bistro-cloche {
+  transform: translateY(var(--lift));
+}
+
+/* Hanging from the wire, it sways a little around the knob after it stops. */
+.bistro-dome {
+  transform-origin: 0 -62px;
+}
+
+[data-serving='first'] .bistro-cloche {
+  animation: cloche-lift 900ms 120ms cubic-bezier(0.35, 0, 0.2, 1) backwards;
+}
+
+[data-serving='first'] .bistro-dome {
+  animation: cloche-sway 1300ms 300ms ease-in-out;
+}
+
+@keyframes cloche-lift {
+  from {
+    transform: none;
+  }
+}
+
+@keyframes cloche-sway {
+  25% {
+    transform: rotate(-5deg);
+  }
+  55% {
+    transform: rotate(3deg);
+  }
+  80% {
+    transform: rotate(-1deg);
+  }
+}
+
+/* From the second order on, it comes down over the last dish first, and that's when they're swapped. */
+[data-serving='next'] .bistro-cloche {
+  animation: cloche-serve 1500ms;
+}
+
+[data-serving='next'] .bistro-dome {
+  animation: cloche-sway 1300ms 900ms ease-in-out;
+}
+
+@keyframes cloche-serve {
+  0% {
+    transform: translateY(var(--lift));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1);
+  }
+  36%,
+  48% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.35, 0, 0.2, 1);
+  }
+  100% {
+    transform: translateY(var(--lift));
+  }
+}
+
+.bistro-dish[data-cleared='true'] {
+  visibility: hidden;
+}
+
+[data-serving='next'] .bistro-dish {
+  animation: dish-arrive 1500ms;
+}
+
+[data-serving='next'] .bistro-dish[data-cleared='true'] {
+  animation-name: dish-clear;
+}
+
+@keyframes dish-arrive {
+  0%,
+  42% {
+    visibility: hidden;
+  }
+  42.01%,
+  100% {
+    visibility: visible;
+  }
+}
+
+@keyframes dish-clear {
+  0%,
+  42% {
+    visibility: visible;
+  }
+  42.01%,
+  100% {
+    visibility: hidden;
+  }
+}
+
+.bistro-steam {
+  opacity: 0;
+  filter: blur(1.5px);
+  animation: bistro-steam 1900ms 420ms ease-out;
+}
+
+[data-serving='next'] .bistro-steam {
+  animation-delay: 1050ms;
+}
+
+@keyframes bistro-steam {
+  25% {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 0;
+    transform: translate(4px, -16px);
+  }
+}
+
+/* The real menu button, over the drawn menu ------------------------------------------------------ */
+
+.bistro-button {
+  top: calc(127 * var(--unit));
+  left: calc(22 * var(--unit));
+  width: calc(58 * var(--unit));
+  height: calc(104.5 * var(--unit));
+  border-radius: calc(1.6 * var(--unit));
+}
+
+.bistro-button::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-17 * var(--unit)) 0 0;
+}
+
+.bistro-button[data-focus-visible='true'] {
+  outline: var(--focus-outline);
+  box-shadow: var(--focus-ring);
+}
+
+/* The open menu -------------------------------------------------------------------------------- */
+
+.bistro-underlay {
+  position: fixed;
+  inset: 0;
+}
+
+.bistro-sheets {
+  display: contents;
+}
+
+.bistro-popover {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100vw - 24px);
+  padding: 10px;
+  overflow: auto;
+  /* Bound in the same leather as the cover. */
+  background: #fbf4e2;
+  border: 4px solid #821f29;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 3px #fbf4e2,
+    inset 0 0 0 4px #b8944f,
+    0 1px 2px rgb(20 20 19 / 0.24),
+    0 10px 30px rgb(20 20 19 / 0.26);
+  color: #2b1a0e;
+  outline: none;
+  animation: menu-open calc(0.62 * var(--open-time)) calc(0.38 * var(--open-time)) cubic-bezier(0.2, 0.5, 0.25, 1) backwards;
+}
+
+/* Under the first page, and not part of the binding. */
+.bistro-popover[data-direction] {
+  border-width: 1px;
+  animation: submenu-open-below 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.bistro-popover[data-direction='left'] {
+  animation-name: submenu-open-left;
+}
+
+.bistro-popover[data-direction='right'] {
+  animation-name: submenu-open-right;
+}
+
+/* A picture of a page that's just been closed. */
+.bistro-popover[data-leaving] {
+  pointer-events: none;
+  animation-duration: calc(0.55 * var(--close-time));
+  animation-delay: 0s;
+  animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.6);
+  animation-direction: reverse;
+  animation-fill-mode: both;
+}
+
+.bistro-popover[data-leaving][data-direction] {
+  animation-duration: 200ms;
+}
+
+/* From the part of it that's over the page in the drawing, out to both sides. */
+@keyframes menu-open {
+  from {
+    opacity: 0;
+    clip-path: inset(0 var(--fold-right) var(--fold-bottom) var(--fold-left));
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-30px -30px -30px -30px);
+  }
+}
+
+@keyframes submenu-open-below {
+  from {
+    opacity: 0;
+    clip-path: inset(0 -30px 14% -30px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-30px -30px -30px -30px);
+  }
+}
+
+@keyframes submenu-open-left {
+  from {
+    opacity: 0;
+    clip-path: inset(-30px -30px -30px 14%);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-30px -30px -30px -30px);
+  }
+}
+
+@keyframes submenu-open-right {
+  from {
+    opacity: 0;
+    clip-path: inset(-30px 14% -30px -30px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-30px -30px -30px -30px);
+  }
+}
+
+.bistro-heading {
+  margin: 6px 0 4px;
+  color: #821f29;
+  font: italic 500 26px/1.1 var(--font-display);
+  text-align: center;
+}
+
+.bistro-menu {
+  margin: auto 0;
+  padding: 2px;
+  list-style: none;
+  outline: none;
+}
+
+.bistro-item {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 200px;
+  padding: 10px 11px;
+  border-radius: 2px;
+  font: 500 18px/1.25 var(--font-display);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.bistro-leader {
+  flex: 1;
+  min-width: 18px;
+  border-bottom: 1.5px dotted #a08458;
+}
+
+.bistro-item svg {
+  align-self: center;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bistro-item[data-submenu-direction='left'] svg {
+  rotate: 180deg;
+}
+
+.bistro-item[data-submenu-direction='below'] svg {
+  rotate: 90deg;
+}
+
+@media (max-height: 560px) {
+  .bistro-heading {
+    display: none;
+  }
+}
+
+.bistro-item[data-highlighted='true'] {
+  background: #821f29;
+  color: #fff6e4;
+}
+
+.bistro-item[data-highlighted='true'] .bistro-leader {
+  border-color: #d9a59d;
+}
+
+.bistro-item[data-pressed='true'] {
+  background: #6a1720;
+}
+
+@media (max-width: 360px) {
+  .bistro-item {
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: 15px;
+  }
+
+  .bistro-leader {
+    min-width: 8px;
+  }
+}
+
+@media (forced-colors: active) {
+  .bistro-popover {
+    border: 1px solid CanvasText;
+  }
+
+  .bistro-item[data-highlighted='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* The cloche is already up, and the dish already on the plate. */
+@media (prefers-reduced-motion: reduce) {
+  .bistro-cover,
+  .bistro-cover-front,
+  .bistro-peek {
+    transition: none !important;
+  }
+
+  .bistro-cloche,
+  .bistro-dome,
+  .bistro-dish,
+  .bistro-steam,
+  .bistro-cover,
+  .bistro-popover {
+    animation: none !important;
+  }
+}

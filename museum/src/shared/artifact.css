@@ -1,0 +1,38 @@
+/* An artifact's drawing is 260 units across. Whatever is laid over it is measured in the same units. */
+.artifact {
+  position: relative;
+  aspect-ratio: 260 / 240;
+  container-type: inline-size;
+  --unit: calc(100cqw / 260);
+}
+
+.artifact > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* A real control, laid over the one in the drawing. Each exhibit says where, and draws its own focus ring. */
+.artifact-control {
+  position: absolute;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+}
+
+:root {
+  /* White with a dark edge, to show up on anything. */
+  --focus-ring: 0 0 0 3px #fff, 0 0 0 6px var(--ink);
+  --focus-outline: none;
+}
+
+/* Shadows aren't drawn in high contrast mode, but outlines are. */
+@media (forced-colors: active) {
+  :root {
+    --focus-outline: 3px solid Highlight;
+  }
+}

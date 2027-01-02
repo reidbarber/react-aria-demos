@@ -1,0 +1,182 @@
+/* The accordion --------------------------------------------------------------------------------- */
+
+/*
+ * How far open each fold is, from 0 to 1. Being registered as numbers lets them ease, and since
+ * every part is placed from the same three numbers, nothing comes apart along the way.
+ */
+@property --air-0 {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --air-1 {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --air-2 {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* In the drawing's units: 50 for the keyboard side, 20 for each fold, 28 for the bass side, and 76 inside an open fold. */
+.accordion-artifact {
+  --open: calc(var(--air-0) + var(--air-1) + var(--air-2));
+  --left: calc(140 - (138 + 76 * var(--open)) / 2);
+  --fold-0: calc(var(--left) + 50);
+  --fold-1: calc(var(--fold-0) + 20 + 76 * var(--air-0));
+  --fold-2: calc(var(--fold-1) + 20 + 76 * var(--air-1));
+  --right: calc(var(--fold-2) + 20 + 76 * var(--air-2));
+  transition-property: --air-0, --air-1, --air-2;
+  transition-duration: 620ms;
+  transition-timing-function: cubic-bezier(0.35, 0, 0.15, 1);
+}
+
+.accordion-artifact [data-fold='0'] {
+  --air: var(--air-0);
+  --x: var(--fold-0);
+}
+
+.accordion-artifact [data-fold='1'] {
+  --air: var(--air-1);
+  --x: var(--fold-1);
+}
+
+.accordion-artifact [data-fold='2'] {
+  --air: var(--air-2);
+  --x: var(--fold-2);
+}
+
+.accordion-shadow {
+  transform: translate(140px, 206px) scaleX(calc((138 + 76 * var(--open)) / 138));
+}
+
+.accordion-treble {
+  transform: translateX(calc(var(--left) * 1px));
+}
+
+.accordion-bass {
+  transform: translateX(calc(var(--right) * 1px));
+}
+
+.accordion-fold {
+  transform: translateX(calc(var(--x) * 1px));
+}
+
+.accordion-paper {
+  transform: translateX(20px) scaleX(var(--air));
+}
+
+.accordion-tab {
+  fill: #f1e4c6;
+  transition: fill 140ms ease;
+}
+
+.accordion-tab[data-hovered='true'],
+.accordion-tab[data-open='true'] {
+  fill: #fffaf0;
+}
+
+.accordion-tab text {
+  fill: #2b2115;
+  font: 600 8.6px var(--font-sans);
+}
+
+.accordion-tab path {
+  fill: none;
+  stroke: #2b2115;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.accordion-tab-plus {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 260ms ease;
+}
+
+.accordion-tab[data-open='true'] .accordion-tab-plus {
+  transform: scaleY(0);
+}
+
+/* The real disclosures, over the drawn folds ---------------------------------------------------- */
+
+.fold {
+  position: absolute;
+  top: calc(80 * var(--unit));
+  left: calc((var(--x) - 10) * var(--unit));
+  height: calc(147 * var(--unit));
+}
+
+.fold h2 {
+  margin: 0;
+}
+
+.fold-button {
+  inset: 0 auto 0 0;
+  width: calc(20 * var(--unit));
+}
+
+/* Around the tab, so the whole ring shows against the folds. */
+.fold-button::after {
+  content: '';
+  position: absolute;
+  top: calc(28 * var(--unit));
+  left: calc(3.5 * var(--unit));
+  width: calc(13 * var(--unit));
+  height: calc(92 * var(--unit));
+  border-radius: calc(3 * var(--unit));
+}
+
+.fold-button[data-focus-visible='true'] {
+  z-index: 1;
+}
+
+.fold-button[data-focus-visible='true']::after {
+  outline: var(--focus-outline);
+  box-shadow: var(--focus-ring);
+}
+
+/* As wide as the fold is open, so the words are uncovered as the bellows are pulled apart. */
+.fold-opening {
+  position: absolute;
+  inset: 0 auto 0 calc(20 * var(--unit));
+  width: calc(76 * var(--air) * var(--unit));
+  overflow: clip;
+}
+
+.fold-panel {
+  display: grid;
+  align-content: center;
+  box-sizing: border-box;
+  width: calc(76 * var(--unit));
+  height: 100%;
+  padding: calc(6 * var(--unit)) calc(6 * var(--unit)) calc(6 * var(--unit)) calc(7 * var(--unit));
+  color: #2b2115;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.fold-panel[data-expanded='true'] {
+  opacity: 1;
+  transition: opacity 260ms 240ms ease;
+}
+
+.fold-panel p {
+  margin: 0;
+  font: 500 max(10.5px, 7.4 * var(--unit)) / 1.35 var(--font-sans);
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accordion-artifact,
+  .accordion-tab,
+  .accordion-tab-plus,
+  .fold-panel,
+  .fold-panel[data-expanded='true'] {
+    transition: none;
+  }
+}
